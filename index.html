@@ -6,8 +6,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-/* v5.8.5 cache-bust: force fresh URL once per version, preserve all params/hash */
-(function(){try{var V='585';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
+/* v5.8.6 cache-bust: force fresh URL once per version, preserve all params/hash */
+(function(){try{var V='586';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>吧唧抽奖 · 秘密逃联盟</title>
@@ -1596,25 +1596,52 @@ const FoilAudio = (function(){
     return ctx;
   }
 
+  let htmlAudioWarmed = false;
+  const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
   function unlockIOS(){
-    const c = ensureCtx();
-    if (!c || unlocked) return;
+    if (muted) return;
+    // 1) iOS 17+ 切换至 playback 音频会话，不受物理静音键屏蔽
     try {
-      const b = c.createBuffer(1, 1, 22050);
-      const s = c.createBufferSource();
-      s.buffer = b;
-      s.connect(c.destination);
-      s.start(0);
-      if (c.state === 'suspended') c.resume();
-      unlocked = true;
+      if (typeof navigator !== 'undefined' && navigator.audioSession && navigator.audioSession.type !== 'playback') {
+        navigator.audioSession.type = 'playback';
+      }
     } catch (_) {}
+    // 2) 兼容 iOS 15/16：用极短静音 HTML5 Audio 唤醒媒体播放通道
+    if (!htmlAudioWarmed && typeof Audio !== 'undefined') {
+      try {
+        const a = new Audio(SILENT_WAV);
+        a.setAttribute('playsinline', '');
+        const p = a.play();
+        if (p && typeof p.then === 'function') p.then(() => { htmlAudioWarmed = true; }).catch(() => {});
+        else htmlAudioWarmed = true;
+      } catch (_) {}
+    }
+    // 3) 只要 AudioContext 未真正进入 running，每次手势都继续 resume + 1样本触发，绝不提前锁死
+    const c = ensureCtx();
+    if (!c) return;
+    if (c.state !== 'running' || !unlocked) {
+      try {
+        const b = c.createBuffer(1, 1, 22050);
+        const s = c.createBufferSource();
+        s.buffer = b;
+        s.connect(c.destination);
+        s.start(0);
+        if (c.state !== 'running') {
+          const r = c.resume();
+          if (r && typeof r.then === 'function') r.then(() => { if (c.state === 'running') unlocked = true; }).catch(() => {});
+        } else {
+          unlocked = true;
+        }
+      } catch (_) {}
+    }
   }
 
-  // 全局首次触碰预解锁，保证 iPhone 微信第一次操作即响
+  // 全局监听 touchstart/touchend/click，保证 iPhone 微信任一交互都能持续把音频通道拉活
   if (typeof window !== 'undefined') {
-    const preUnlock = () => { if (!muted) unlockIOS(); };
-    window.addEventListener('touchstart', preUnlock, { passive: true, once: true });
-    window.addEventListener('pointerdown', preUnlock, { passive: true, once: true });
+    const preUnlock = () => { if (!muted && (!unlocked || (ctx && ctx.state !== 'running'))) unlockIOS(); };
+    window.addEventListener('touchstart', preUnlock, { passive: true });
+    window.addEventListener('touchend', preUnlock, { passive: true });
+    window.addEventListener('click', preUnlock, { passive: true });
   }
 
   function playNoise(c, buf, dur, freq, q, gainPeak, freqEnd, filterType, delaySec){
@@ -9373,16 +9400,16 @@ if (qs.has('demo')) {
   let demoKind = qs.get('demo') === 'ref' ? 'ref' : 'baji';
   function renderDemo(){
     app.innerHTML =
-      '<h1>撕包手感预览 · v5.8.5</h1>' +
+      '<h1>撕包手感预览 · v5.8.6</h1>' +
       '<div class="store">纯前端演示 · 不消耗次数 · 不写数据库</div>' +
       '<div style="display:flex;gap:8px;margin-bottom:8px">' +
         '<button class="refBtn' + (demoKind==='baji'?'':' outline') + '" id="dmBaji" style="flex:1">吧唧卡包（隐藏+普通）</button>' +
         '<button class="refBtn gold' + (demoKind==='ref'?'':' outline') + '" id="dmRef" style="flex:1">带客卡包（一等+二等）</button>' +
       '</div>' +
       '<div id="demoPackSlot"></div>' +
-      '<div class="hint" style="text-align:center">提示：向右撕到一半松手可测弹性回弹；打开手机铃声可听实时合成铝箔脆响。</div>';
-    document.getElementById('dmBaji').onclick = () => { demoKind = 'baji'; renderDemo(); };
-    document.getElementById('dmRef').onclick = () => { demoKind = 'ref'; renderDemo(); };
+      '<div class="hint" style="text-align:center">提示：向右撕到一半松手可测弹性回弹；调大手机媒体音量可听实时合成铝箔脆响。</div>';
+    document.getElementById('dmBaji').onclick = () => { FoilAudio.unlock(); demoKind = 'baji'; renderDemo(); };
+    document.getElementById('dmRef').onclick = () => { FoilAudio.unlock(); demoKind = 'ref'; renderDemo(); };
     const slot = document.getElementById('demoPackSlot');
     if (demoKind === 'baji') {
       const draws = [
@@ -9436,5 +9463,5 @@ else if (npcFromUrl && storeOf(npcFromUrl)) {
 else if (qs.get('admin')) homeView('stats');
 else homeView('npc');
 </script>
-<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.8.5</div></body>
+<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.8.6</div></body>
 </html>
