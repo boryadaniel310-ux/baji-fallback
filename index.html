@@ -6,8 +6,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-/* v5.7.5 cache-bust: force fresh URL once per version, preserve all params/hash */
-(function(){try{var V='575';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
+/* v5.8.0 cache-bust: force fresh URL once per version, preserve all params/hash */
+(function(){try{var V='580';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>吧唧抽奖 · 秘密逃联盟</title>
@@ -210,151 +210,29 @@
   .godBanner.show { animation:godPop .95s cubic-bezier(.18,1.25,.32,1) forwards; }
   .skipHint { position:absolute; right:12px; bottom:8px; z-index:26; font-size:11px; color:rgba(255,220,225,.55); letter-spacing:1px; pointer-events:none; }
 
-  .packFloorShadow { position:relative; z-index:2; width:218px; height:30px; margin-top:-6px; border-radius:50%; background:radial-gradient(ellipse at center,rgba(0,0,0,.95) 0%,rgba(10,2,5,.68) 42%,rgba(0,0,0,.16) 68%,transparent 84%); filter:blur(7px); transform:translate3d(var(--sh-tx,0px),0,0) scale(var(--sh-sc,1)); transition:transform .16s ease-out, opacity .3s ease; pointer-events:none; }
-  /* v5.7.5 Dribbble 级充气枕式盲袋：冷亮扁平热封压边 + 外鼓饱满中腹 + 陡峭明暗交界线 + 脆利垂直柱面高光脊 */
-  .packShell { position:relative; z-index:4; width:228px; height:326px; user-select:none; transform-style:preserve-3d; transform:rotateX(var(--pack-rx,0deg)) rotateY(var(--pack-ry,0deg)) rotateZ(var(--pack-rz,0deg)) translateY(var(--pack-ty,0px)); transition:transform .38s cubic-bezier(.22,1.2,.36,1), opacity .32s ease; will-change:transform; filter:drop-shadow(0 22px 26px rgba(0,0,0,.86)) drop-shadow(0 0 calc(6px + var(--tear-glow,0) * 20px) rgba(255,154,122,calc(.14 + var(--tear-glow,0) * .50))); }
-  .packShell.pulling, .packShell.tilting { transition:none; }
-  .packShell.burst { transform:scale(1.06) translateY(24px); opacity:0; pointer-events:none; }
-  .packShell.reject { animation:packReject .42s cubic-bezier(.22,1.2,.36,1); }
-  /* 上下热封收窄 228px，中腹沿真实弧线左右各外鼓 7px（总宽 242px），立体充气枕形轮廓 */
-  .packBody { position:relative; width:242px; margin-left:-7px; height:100%; border-radius:0; overflow:hidden; touch-action:pan-y;
-    clip-path:polygon(7px 0, 235px 0, 235px 24px, 238px 46px, 240.4px 82px, 241.7px 124px, 242px 163px, 241.7px 202px, 240.4px 244px, 238px 280px, 235px 302px, 235px 326px, 7px 326px, 7px 302px, 4px 280px, 1.6px 244px, 0.3px 202px, 0px 163px, 0.3px 124px, 1.6px 82px, 4px 46px, 7px 24px);
-    background:
-      radial-gradient(ellipse 64% 52% at calc(48% + var(--px-n,0) * 14%) calc(45% + var(--py-n,0) * 10%), #8c132d 0%, #560a1c 38%, #26050e 72%, #0a0306 100%);
-    box-shadow:
-      inset 22px 0 24px -6px rgba(0,0,0,.95),
-      inset -22px 0 24px -6px rgba(0,0,0,.96),
-      inset 3px 0 3px rgba(235,240,248,.34),
-      inset -3px 0 3px rgba(220,228,240,.28),
-      inset 0 2px 3px rgba(255,238,232,.48),
-      inset 0 -2px 4px rgba(0,0,0,.84);
-  }
-  /* 核心体积着色：陡峭左右圆柱明暗交界 + 脆利垂直柱面高光脊 + 菲涅尔冷银卷边反光 + 上下压合凹槽台阶 */
-  .packBody::before { content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
-    background:
-      linear-gradient(90deg,
-        rgba(2,1,4,.92) 0%,
-        rgba(232,238,248,.32) 2.8%,
-        rgba(6,2,5,.82) 7.5%,
-        rgba(18,4,9,.46) 13%,
-        rgba(255,148,162,.10) 19%,
-        rgba(255,244,238,.36) 24.5%,
-        rgba(255,252,248,.48) 26.8%,
-        rgba(255,190,192,.14) 31%,
-        transparent 40%,
-        transparent 68%,
-        rgba(255,214,204,.16) 76%,
-        rgba(255,242,236,.30) 80.5%,
-        rgba(8,2,6,.58) 87.5%,
-        rgba(4,1,4,.88) 93%,
-        rgba(225,232,244,.30) 97.2%,
-        rgba(2,1,4,.94) 100%),
-      linear-gradient(180deg,
-        rgba(0,0,0,.78) 0%,
-        rgba(0,0,0,.76) 7.4%,
-        rgba(255,236,228,.46) 9.2%,
-        rgba(255,210,202,.12) 12.2%,
-        transparent 20%,
-        transparent 79%,
-        rgba(255,212,200,.14) 87%,
-        rgba(255,234,224,.38) 90.4%,
-        rgba(0,0,0,.84) 92.6%,
-        rgba(0,0,0,.88) 100%),
-      repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 1px,transparent 1px 4px);
-  }
-  /* 随倾角流动的全息金属弧面扫光（克制饱和，保留深红丝绒黑高级感） */
-  .packBody::after { content:""; position:absolute; inset:-22%; z-index:3; pointer-events:none;
-    background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.06) 38%,rgba(255,105,135,.18) 44%,rgba(255,234,185,.26) 49%,rgba(110,224,255,.16) 54%,transparent 64%);
-    background-size:220% 220%;
-    transform:translate3d(calc(var(--px-n,0) * 18%),calc(var(--py-n,0) * 10%),0);
-    animation:holoSweep 4.2s ease-in-out infinite; mix-blend-mode:screen;
-  }
-  /* 四角锐利细碎热封张力挤皱 + 上下压合深暗沟槽（紧贴热封颈部，不发虚不脏中腹） */
-  .packPillowCreases { position:absolute; inset:24px 0; z-index:3; pointer-events:none;
-    background:
-      /* 顶部与底部热封交界深凹线 + 鼓肚起坡亮嵴 */
-      linear-gradient(180deg,
-        rgba(0,0,0,.88) 0%,
-        rgba(0,0,0,.46) 1.8%,
-        rgba(255,240,232,.42) 3.4%,
-        rgba(0,0,0,.22) 6.2%,
-        transparent 11.5%,
-        transparent 88.5%,
-        rgba(0,0,0,.28) 93.8%,
-        rgba(255,234,224,.36) 96.6%,
-        rgba(0,0,0,.55) 98.4%,
-        rgba(0,0,0,.92) 100%),
-      /* 左上角锐利斜向铝箔小褶皱 */
-      conic-gradient(from 118deg at 3% 0%, transparent 0deg, rgba(255,242,236,.34) 4deg, rgba(0,0,0,.62) 8deg, rgba(255,236,228,.24) 13deg, rgba(0,0,0,.50) 18deg, rgba(255,228,220,.16) 23deg, transparent 30deg),
-      /* 右上角锐利斜向铝箔小褶皱 */
-      conic-gradient(from 212deg at 97% 0%, transparent 0deg, rgba(0,0,0,.52) 6deg, rgba(255,242,236,.32) 11deg, rgba(0,0,0,.60) 16deg, rgba(255,232,224,.22) 21deg, transparent 28deg),
-      /* 左下角锐利斜向铝箔小褶皱 */
-      conic-gradient(from 32deg at 3% 100%, transparent 0deg, rgba(255,238,230,.28) 5deg, rgba(0,0,0,.56) 10deg, rgba(255,228,220,.20) 16deg, rgba(0,0,0,.44) 21deg, transparent 28deg),
-      /* 右下角锐利斜向铝箔小褶皱 */
-      conic-gradient(from 300deg at 97% 100%, transparent 0deg, rgba(0,0,0,.54) 6deg, rgba(255,238,230,.28) 12deg, rgba(0,0,0,.58) 18deg, rgba(255,226,218,.18) 23deg, transparent 30deg);
-    mask-image:radial-gradient(ellipse 92% 90% at 50% 50%, rgba(0,0,0,0) 56%, rgba(0,0,0,.78) 82%, #000 100%);
-    -webkit-mask-image:radial-gradient(ellipse 92% 90% at 50% 50%, rgba(0,0,0,0) 56%, rgba(0,0,0,.78) 82%, #000 100%);
-  }
-  /* 叠印在图案上方的鼓包曲面高光与暗收边（中上区柔和穹顶高光 + 边缘自然压暗，让油墨真正贴在鼓包弧面上） */
-  .packDomeSpec { position:absolute; inset:24px 0; z-index:6; pointer-events:none;
-    background:
-      radial-gradient(ellipse 42% 48% at calc(34% + var(--px-n,0) * 24%) calc(34% + var(--py-n,0) * 16%),
-        rgba(255,252,246,.32) 0%,
-        rgba(255,234,220,.10) 40%,
-        transparent 72%),
-      linear-gradient(90deg, rgba(0,0,0,.64) 0%, rgba(0,0,0,.18) 9%, transparent 18%, transparent 82%, rgba(0,0,0,.20) 91%, rgba(0,0,0,.68) 100%);
-    mix-blend-mode:soft-light;
-    opacity:.96;
-  }
-  /* 脆利垂直柱面高光脊（随 3D 摇包角度左右在鼓包曲面上滑动） */
-  .packDomeGlint { position:absolute; inset:24px 0; z-index:6; pointer-events:none;
-    background:
-      linear-gradient(94deg,
-        transparent calc(19% + var(--px-n,0) * 18%),
-        rgba(255,244,238,.12) calc(23.5% + var(--px-n,0) * 18%),
-        rgba(255,253,249,.42) calc(26% + var(--px-n,0) * 18%),
-        rgba(255,228,218,.12) calc(28.8% + var(--px-n,0) * 18%),
-        transparent calc(33% + var(--px-n,0) * 18%),
-        transparent calc(75% + var(--px-n,0) * 12%),
-        rgba(255,242,236,.20) calc(79.5% + var(--px-n,0) * 12%),
-        transparent calc(84% + var(--px-n,0) * 12%));
-    mix-blend-mode:screen;
-    opacity:.82;
-  }
-  .packRipple { position:absolute; top:38px; left:0; right:0; height:64px; z-index:5; pointer-events:none; opacity:0; background:repeating-linear-gradient(108deg,transparent 0 10px,rgba(255,230,235,.22) 12px 15px,rgba(0,0,0,.36) 16px 21px,transparent 22px 30px); mix-blend-mode:overlay; transform-origin:left top; will-change:transform,opacity; }
-  /* 上下热封压扁薄边（借鉴 SAGA / TCG Foil：冷银金属压齿铝箔感，与下方深红鼓肚形成强烈“一扁亮 vs 一鼓润”材质反差） */
-  .packCrimpTop, .packCrimpBot { position:absolute; left:7px; right:7px; height:24px; z-index:7;
-    background:
-      repeating-linear-gradient(90deg,rgba(255,248,244,.34) 0 1.4px,rgba(12,6,10,.72) 1.4px 4px),
-      linear-gradient(180deg,#5b3a44 0%,#2d141c 48%,#14080c 100%);
-    box-shadow:0 3px 6px rgba(0,0,0,.85), inset 0 -1.5px 0 rgba(255,234,224,.56), inset 0 1px 0 rgba(255,248,244,.34);
-  }
-  .packCrimpTop { top:0; clip-path:polygon(0 0,3% 26%,6% 0,9% 26%,12% 0,15% 26%,18% 0,21% 26%,24% 0,27% 26%,30% 0,33% 26%,36% 0,39% 26%,42% 0,45% 26%,48% 0,51% 26%,54% 0,57% 26%,60% 0,63% 26%,66% 0,69% 26%,72% 0,75% 26%,78% 0,81% 26%,84% 0,87% 26%,90% 0,93% 26%,96% 0,100% 22%,100% 100%,0 100%); }
-  .packCrimpBot { bottom:0; box-shadow:0 -3px 7px rgba(0,0,0,.88), inset 0 1.5px 0 rgba(255,228,218,.48), inset 0 -1px 0 rgba(255,240,236,.24); clip-path:polygon(0 0,100% 0,100% 78%,96% 100%,93% 74%,90% 100%,87% 74%,84% 100%,81% 74%,78% 100%,75% 74%,72% 100%,69% 74%,66% 100%,63% 74%,60% 100%,57% 74%,54% 100%,51% 74%,48% 100%,45% 74%,42% 100%,39% 74%,36% 100%,33% 74%,30% 100%,27% 74%,24% 100%,21% 74%,18% 100%,15% 74%,12% 100%,9% 74%,6% 100%,3% 74%,0 100%); }
-  .packArt { position:relative; z-index:4; height:100%; padding:52px 22px 34px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; pointer-events:none; }
-  .packHead { display:flex; flex-direction:column; align-items:center; }
-  .packLogoNum { font-size:20px; font-weight:900; letter-spacing:4px; line-height:1; background:linear-gradient(180deg,#fff7f3 0%,#ffb0ba 46%,#cf1a38 100%); -webkit-background-clip:text; color:transparent; filter:drop-shadow(0 2px 8px rgba(255,48,70,.52)); padding-left:4px; }
-  .packSub { font-size:8.5px; letter-spacing:2.4px; color:#f4bac2; font-weight:800; opacity:.88; margin-top:3px; white-space:nowrap; }
-  .packBrandWrap { position:relative; width:132px; height:132px; display:flex; align-items:center; justify-content:center; }
-  .packBrandWrap::before { content:""; position:absolute; inset:4px; border-radius:50%; background:radial-gradient(circle,rgba(255,58,82,.22),transparent 68%); border:1px solid rgba(255,150,165,.22); box-shadow:inset 0 0 16px rgba(0,0,0,.55); }
-  .packBrandImg { position:relative; z-index:2; width:108px; height:auto; filter:drop-shadow(0 3px 10px rgba(0,0,0,.85)) drop-shadow(0 0 12px rgba(255,90,115,.26)); opacity:.96; }
-  .packFoot { display:flex; flex-direction:column; align-items:center; gap:5px; }
-  .packCountPill { padding:5px 15px; border-radius:99px; background:linear-gradient(180deg,rgba(32,10,16,.92),rgba(10,5,8,.92)); border:1px solid rgba(255,122,140,.6); color:#ffebee; font-size:12px; font-weight:900; letter-spacing:2px; box-shadow:0 4px 14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.15); }
-  .packSerial { font-size:8px; letter-spacing:2.2px; color:rgba(255,195,205,.52); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
-  .packTearZone { position:absolute; top:-8px; left:-24px; right:-14px; height:76px; z-index:12; touch-action:none; cursor:grab; }
+  .packFloorShadow { position:relative; z-index:2; width:214px; height:26px; margin-top:-22px; border-radius:50%; background:radial-gradient(ellipse at center,rgba(0,0,0,.92) 0%,rgba(16,3,7,.58) 46%,transparent 80%); filter:blur(7px); transform:translate3d(var(--sh-tx,0px),0,0) scale(var(--sh-sc,1)); transition:transform .16s ease-out, opacity .3s ease; pointer-events:none; }
+  /* v5.8.0 原生 WebGL 3D 充气枕式盲袋舞台 */
+  .pack3dWrap { position:relative; z-index:4; width:310px; height:376px; user-select:none; -webkit-user-select:none; touch-action:none; transition:transform .34s cubic-bezier(.22,1.2,.36,1), opacity .32s ease; }
+  .pack3dWrap.burst { transform:scale(1.04) translateY(18px); opacity:0; pointer-events:none; }
+  .pack3dWrap.reject { animation:packReject .42s cubic-bezier(.22,1.2,.36,1); }
+  .packGlCanvas, .packOverlayCanvas { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
+  .packGlCanvas { z-index:4; }
+  .packOverlayCanvas { z-index:8; }
+  .packTiltZone { position:absolute; left:36px; right:36px; top:112px; bottom:24px; z-index:9; touch-action:none; cursor:grab; }
+  .packTiltZone:active { cursor:grabbing; }
+  .packTearZone { position:absolute; left:18px; right:18px; top:48px; height:74px; z-index:12; touch-action:none; cursor:grab; }
   .packTearZone:active { cursor:grabbing; }
-  .tearCanvas { position:absolute; left:-52px; top:-110px; width:356px; height:230px; z-index:10; pointer-events:none; }
-  .tearTab { position:absolute; left:8px; top:22px; width:24px; height:24px; border-radius:7px 2px 2px 7px; background:linear-gradient(135deg,#ff5668 0%,#b80d28 55%,#640615 100%); border:1px solid rgba(255,210,175,.88); box-shadow:-2px 2px 12px rgba(255,58,82,.65), inset 0 1px 1px rgba(255,255,255,.55); display:flex; align-items:center; justify-content:center; z-index:11; pointer-events:none; animation:tabPulse 1.6s ease-in-out infinite; transition:opacity .12s ease; }
+  .tearTab { position:absolute; left:16px; top:26px; width:26px; height:26px; border-radius:8px 3px 3px 8px; background:linear-gradient(135deg,#ff5668 0%,#b80d28 55%,#640615 100%); border:1px solid rgba(255,224,185,.92); box-shadow:0 2px 14px rgba(255,58,82,.72), inset 0 1px 1px rgba(255,255,255,.6); display:flex; align-items:center; justify-content:center; z-index:13; pointer-events:none; animation:tabPulse 1.6s ease-in-out infinite; transition:opacity .14s ease; }
   .tearTab::after { content:""; width:0; height:0; border-top:5px solid transparent; border-bottom:5px solid transparent; border-left:7px solid #fff6d6; margin-left:2px; }
   .tearTab.hide { opacity:0; }
-  .tearHintTrack { position:absolute; left:42px; right:22px; top:24px; height:20px; display:flex; align-items:center; justify-content:space-between; padding:0 8px; pointer-events:none; z-index:11; transition:opacity .18s ease; }
+  .tearHintTrack { position:absolute; left:52px; right:30px; top:29px; height:20px; display:flex; align-items:center; justify-content:space-between; padding:0 8px; pointer-events:none; z-index:13; transition:opacity .18s ease; }
   .tearHintTrack.hide { opacity:0; }
-  .tearSwipeDot { position:relative; display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:900; letter-spacing:1.5px; color:#ffe6c2; text-shadow:0 1px 6px rgba(0,0,0,.95); animation:swipeCue 1.55s cubic-bezier(.35,0,.25,1) infinite; }
-  .tearChevrons { display:inline-flex; gap:2px; opacity:.9; }
-  .tearChevrons span { display:inline-block; width:6px; height:6px; border-top:2px solid #ffd58a; border-right:2px solid #ffd58a; transform:rotate(45deg); animation:chevGlow 1.55s ease-in-out infinite; }
+  .tearSwipeDot { position:relative; display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:900; letter-spacing:1.6px; color:#ffecd2; text-shadow:0 1px 8px rgba(0,0,0,.95); animation:swipeCue 1.55s cubic-bezier(.35,0,.25,1) infinite; }
+  .tearChevrons { display:inline-flex; gap:2px; opacity:.92; }
+  .tearChevrons span { display:inline-block; width:6px; height:6px; border-top:2px solid #ffd88e; border-right:2px solid #ffd88e; transform:rotate(45deg); animation:chevGlow 1.55s ease-in-out infinite; }
   .tearChevrons span:nth-child(2){ animation-delay:.18s; }
   .tearChevrons span:nth-child(3){ animation-delay:.36s; }
-  .packGuide { position:relative; z-index:4; margin-top:12px; font-size:13px; font-weight:800; letter-spacing:1.4px; color:#ffd8c2; text-align:center; }
+  .packGuide { position:relative; z-index:4; margin-top:4px; font-size:13px; font-weight:800; letter-spacing:1.4px; color:#ffd8c2; text-align:center; }
   .packErr { position:relative; z-index:4; margin-top:6px; font-size:13px; color:#ff7b8d; font-weight:700; text-align:center; min-height:18px; line-height:1.5; }
 
   /* ================= v2.6 改动 1：逐张「眯卡」开卡舞台 ================= */
@@ -2208,7 +2086,789 @@ function playPackFx(canvas, mode){
   requestAnimationFrame(frame);
 }
 
-// ================= v2.6 核心：物理褶皱撕卡包 + 逐张「眯卡」引擎 =================
+// ================= v5.8.0 原生 WebGL 3D 充气枕式盲袋 + 实时物理撕裂特效引擎 =================
+function createFoilPack3D(glCanvas, fxCanvas, countLabel){
+  const W_CSS = 310, H_CSS = 376;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  glCanvas.width = Math.round(W_CSS * dpr);
+  glCanvas.height = Math.round(H_CSS * dpr);
+  fxCanvas.width = Math.round(W_CSS * dpr);
+  fxCanvas.height = Math.round(H_CSS * dpr);
+  const fx = fxCanvas.getContext('2d');
+  fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const gl = glCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: false })
+          || glCanvas.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+
+  const V_TEAR = 0.846;
+  const PACK_W = 1.06, PACK_H = 1.50;
+
+  // 不规则锯齿撕裂曲线（固定种子，顶盖与下身严丝合缝咬合）
+  const toothSeed = 1.3 + Math.random() * 4.0;
+  function tearTooth(u){
+    return (Math.sin(u * 38.0 + toothSeed) * 0.0055 + Math.sin(u * 77.0 + toothSeed * 1.7) * 0.0032) * Math.sin(Math.PI * Math.max(0, Math.min(1, u)));
+  }
+
+  // 生成高清卡面印刷贴图（512 x 768，贴在真实 3D 鼓包曲面上）
+  const texCanvas = document.createElement('canvas');
+  texCanvas.width = 512; texCanvas.height = 768;
+  const tctx = texCanvas.getContext('2d');
+  function paintPackTexture(logoImg){
+    const W = 512, H = 768;
+    // 1) 深绯红丝绒暗底 + 细微几何暗纹
+    const bg = tctx.createRadialGradient(W * 0.5, H * 0.46, 20, W * 0.5, H * 0.5, H * 0.62);
+    bg.addColorStop(0, '#7b1128');
+    bg.addColorStop(0.45, '#460816');
+    bg.addColorStop(0.82, '#1d040a');
+    bg.addColorStop(1, '#0d0306');
+    tctx.fillStyle = bg;
+    tctx.fillRect(0, 0, W, H);
+
+    // 细腻斜向微雕网纹
+    tctx.save();
+    tctx.strokeStyle = 'rgba(255,215,190,0.045)';
+    tctx.lineWidth = 1;
+    for (let i = -H; i < W + H; i += 18) {
+      tctx.beginPath(); tctx.moveTo(i, 0); tctx.lineTo(i + H, H); tctx.stroke();
+      tctx.beginPath(); tctx.moveTo(i + H, 0); tctx.lineTo(i, H); tctx.stroke();
+    }
+    tctx.restore();
+
+    // 2) 上下热封压边区（冷银暗金拉丝金属带，与中间暗红鼓肚形成强烈材质对比）
+    const topBandH = Math.round(H * 0.102);
+    const botBandY = Math.round(H * 0.898);
+    const drawSealBand = (y0, h0) => {
+      const g = tctx.createLinearGradient(0, y0, 0, y0 + h0);
+      g.addColorStop(0, '#4f2832');
+      g.addColorStop(0.35, '#865b64');
+      g.addColorStop(0.55, '#3b1821');
+      g.addColorStop(1, '#1e090f');
+      tctx.fillStyle = g;
+      tctx.fillRect(0, y0, W, h0);
+      for (let x = 0; x < W; x += 9) {
+        tctx.fillStyle = 'rgba(255,244,238,0.22)'; tctx.fillRect(x, y0, 3, h0);
+        tctx.fillStyle = 'rgba(8,2,5,0.46)'; tctx.fillRect(x + 3, y0, 4, h0);
+      }
+      tctx.fillStyle = 'rgba(255,224,186,0.55)';
+      tctx.fillRect(0, y0 === 0 ? h0 - 3 : y0, W, 3);
+    };
+    drawSealBand(0, topBandH);
+    drawSealBand(botBandY, H - botBandY);
+
+    // 3) 精致内框与烫金细线（避开边缘，贴合鼓包中腹）
+    tctx.save();
+    tctx.strokeStyle = 'rgba(248,202,138,0.34)';
+    tctx.lineWidth = 2;
+    tctx.strokeRect(32, topBandH + 26, W - 64, botBandY - topBandH - 52);
+    // 顶部撕裂引导压痕虚线（对应 V_TEAR = 0.846 -> y = (1 - 0.846) * H ≈ 118）
+    const tearY = Math.round((1 - V_TEAR) * H);
+    tctx.setLineDash([8, 6]);
+    tctx.strokeStyle = 'rgba(255,224,170,0.68)';
+    tctx.lineWidth = 2.5;
+    tctx.beginPath(); tctx.moveTo(22, tearY); tctx.lineTo(W - 22, tearY); tctx.stroke();
+    tctx.setLineDash([]);
+    tctx.restore();
+
+    // 4) 品牌主标题
+    tctx.save();
+    tctx.textAlign = 'center';
+    tctx.textBaseline = 'middle';
+    const titleG = tctx.createLinearGradient(0, 148, 0, 206);
+    titleG.addColorStop(0, '#fffaf4');
+    titleG.addColorStop(0.5, '#ffd0be');
+    titleG.addColorStop(1, '#e83b56');
+    tctx.font = '900 48px "PingFang SC","Microsoft YaHei",sans-serif';
+    tctx.shadowColor = 'rgba(0,0,0,0.75)'; tctx.shadowBlur = 12; tctx.shadowOffsetY = 4;
+    tctx.fillStyle = titleG;
+    tctx.fillText('秘 密 逃 联 盟', W * 0.5, 184);
+    tctx.shadowBlur = 0;
+    tctx.font = '800 18px "PingFang SC",sans-serif';
+    tctx.fillStyle = 'rgba(248,198,204,0.88)';
+    tctx.fillText('S E C R E T   E S C A P E   ·   F O I L', W * 0.5, 224);
+
+    // 5) 居中品牌圆形光环 + LOGO
+    const cx = W * 0.5, cy = H * 0.505;
+    const rad = tctx.createRadialGradient(cx, cy, 12, cx, cy, 134);
+    rad.addColorStop(0, 'rgba(255,70,96,0.34)');
+    rad.addColorStop(0.62, 'rgba(130,18,40,0.18)');
+    rad.addColorStop(1, 'rgba(0,0,0,0)');
+    tctx.fillStyle = rad;
+    tctx.beginPath(); tctx.arc(cx, cy, 134, 0, Math.PI * 2); tctx.fill();
+    tctx.strokeStyle = 'rgba(255,204,148,0.36)';
+    tctx.lineWidth = 2.5;
+    tctx.beginPath(); tctx.arc(cx, cy, 118, 0, Math.PI * 2); tctx.stroke();
+    tctx.strokeStyle = 'rgba(255,130,150,0.22)';
+    tctx.lineWidth = 1.5;
+    tctx.beginPath(); tctx.arc(cx, cy, 128, 0, Math.PI * 2); tctx.stroke();
+    if (logoImg && logoImg.naturalWidth) {
+      const lw = 216, lh = lw * (logoImg.naturalHeight / logoImg.naturalWidth);
+      tctx.shadowColor = 'rgba(0,0,0,0.82)'; tctx.shadowBlur = 18; tctx.shadowOffsetY = 6;
+      tctx.drawImage(logoImg, cx - lw * 0.5, cy - lh * 0.5, lw, lh);
+      tctx.shadowBlur = 0;
+    }
+
+    // 6) 卡数胶囊与编号
+    const pillW = 266, pillH = 54, pillX = cx - pillW * 0.5, pillY = 560;
+    const pg = tctx.createLinearGradient(0, pillY, 0, pillY + pillH);
+    pg.addColorStop(0, 'rgba(34,10,17,0.94)'); pg.addColorStop(1, 'rgba(10,4,7,0.96)');
+    tctx.fillStyle = pg;
+    tctx.beginPath(); tctx.roundRect(pillX, pillY, pillW, pillH, 27); tctx.fill();
+    tctx.strokeStyle = 'rgba(255,180,152,0.68)'; tctx.lineWidth = 2.2;
+    tctx.stroke();
+    tctx.font = '900 25px "PingFang SC",sans-serif';
+    tctx.fillStyle = '#fff1ea';
+    tctx.fillText(countLabel, cx, pillY + pillH * 0.5 + 1);
+    tctx.font = '700 16px Menlo,monospace';
+    tctx.fillStyle = 'rgba(255,204,210,0.58)';
+    tctx.fillText('LIMITED COLLECTOR SERIES', cx, 646);
+    tctx.restore();
+  }
+  paintPackTexture(null);
+
+  // WebGL 着色器与网格构建
+  let prog = null, tex = null;
+  let bodyBuf = null, bodyIdx = null, bodyCount = 0;
+  let capBuf = null, capIdx = null, capCount = 0;
+  let cardBuf = null, cardIdx = null, cardCount = 0;
+  let capBaseData = null;
+
+  // 通用充气枕式盲袋几何函数：彻底圆角化上下四角、压扁上下热封边、饱满鼓起中腹 + 真实四角充气褶皱
+  function evalPillowVertex(u, v, side, tearPull, pullX){
+    // 1) 四角真实圆润收边（消除 90° 硬直角）
+    const cR = 0.058;
+    let ux = u, vy = v;
+    const inL = ux < cR, inR = ux > 1 - cR, inB = vy < cR, inT = vy > 1 - cR;
+    if ((inL || inR) && (inB || inT)) {
+      const cx = inL ? cR : 1 - cR;
+      const cy = inB ? cR : 1 - cR;
+      const dx = ux - cx, dy = vy - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > cR) {
+        const s = cR / dist;
+        ux = cx + dx * s;
+        vy = cy + dy * s;
+      }
+    }
+
+    // 2) 上下压边区（0~0.095 与 0.905~1.0）保持扁平，中间（0.095~0.905）充气鼓起并左右外膨
+    const seal = 0.098;
+    let vn = 0, isBody = false;
+    if (vy > seal && vy < 1 - seal) {
+      vn = (vy - seal) / (1 - seal * 2);
+      isBody = true;
+    }
+    const bellyY = isBody ? Math.sin(Math.PI * vn) : 0;
+    const bellyX = Math.sin(Math.PI * Math.max(0, Math.min(1, ux)));
+
+    // 顶/底锯齿热封切边（仅非圆角区，自然过渡）
+    let edgeTooth = 0;
+    if (ux > 0.06 && ux < 0.94) {
+      const saw = (Math.abs(((ux * 28) % 1) * 2 - 1) - 0.5) * 0.013;
+      if (v > 0.995) edgeTooth = saw;
+      else if (v < 0.005) edgeTooth = -saw;
+    }
+
+    // 左右中腹外鼓（+6.8%），热封处自然内收
+    const widthScale = 1.0 + 0.068 * Math.pow(bellyY, 0.85);
+    const x = (ux - 0.5) * PACK_W * widthScale;
+    const y = (vy - 0.5) * PACK_H + edgeTooth;
+
+    // 3) 真实 3D 充气鼓包厚度 Z + 四角自然挤皱 + 压边竖纹起伏 + 撕裂拉扯折皱
+    let z = 0.008;
+    if (isBody) {
+      const dome = 0.235 * Math.pow(Math.max(0, bellyX), 0.60) * Math.pow(Math.max(0, bellyY), 0.52);
+      // 四角热封过渡带真实斜向充气褶皱（非对称更自然）
+      const dTL = Math.hypot(ux, 1 - vn);
+      const dTR = Math.hypot(1 - ux, 1 - vn);
+      const dBL = Math.hypot(ux, vn);
+      const dBR = Math.hypot(1 - ux, vn);
+      const wTL = Math.exp(-dTL * dTL * 11.5) * Math.sin(Math.atan2(1 - vn, ux + 0.001) * 9.0 + dTL * 18.0);
+      const wTR = Math.exp(-dTR * dTR * 11.5) * Math.sin(Math.atan2(1 - vn, 1 - ux + 0.001) * 10.0 + dTR * 17.0);
+      const wBL = Math.exp(-dBL * dBL * 12.5) * Math.sin(Math.atan2(vn, ux + 0.001) * 8.5 + dBL * 16.0);
+      const wBR = Math.exp(-dBR * dBR * 12.5) * Math.sin(Math.atan2(vn, 1 - ux + 0.001) * 9.5 + dBR * 16.0);
+      // 柔和的铝箔自然微皱
+      const softCrease = Math.sin(ux * 11.0 + vn * 7.5) * Math.sin(vn * 9.0 - ux * 6.0) * 0.0065 * bellyX * bellyY;
+      // 撕裂进行时的顶部斜向牵拉褶皱
+      let pullCrease = 0;
+      if (tearPull > 0.01 && vn > 0.55) {
+        const dp = Math.hypot((ux - pullX) * 1.4, (1 - vn) * 2.2);
+        pullCrease = Math.exp(-dp * dp * 6.0) * Math.sin((ux - pullX) * 28.0 + (1 - vn) * 22.0) * 0.018 * tearPull;
+      }
+      z = 0.010 + dome + (wTL + wTR + wBL + wBR) * 0.014 * bellyX + softCrease + pullCrease;
+    } else {
+      // 压扁热封边微压槽起伏
+      z = 0.007 + Math.sin(ux * 165.0) * 0.0032;
+    }
+    return { x, y, z: z * side, u: ux, v: vy };
+  }
+
+  function buildStripMesh(uSegs, vSegs, vMinFn, vMaxFn, side){
+    const verts = [];
+    const idx = [];
+    const eps = 0.008;
+    for (let j = 0; j <= vSegs; j++) {
+      const fv = j / vSegs;
+      for (let i = 0; i <= uSegs; i++) {
+        const u = i / uSegs;
+        const v0 = vMinFn(u), v1 = vMaxFn(u);
+        const v = v0 + (v1 - v0) * fv;
+        const p = evalPillowVertex(u, v, side, 0, 0);
+        const pu = evalPillowVertex(Math.min(1, u + eps), v, side, 0, 0);
+        const pv = evalPillowVertex(u, Math.min(1, v + eps), side, 0, 0);
+        const tx = pu.x - p.x, ty = pu.y - p.y, tz = pu.z - p.z;
+        const bx = pv.x - p.x, by = pv.y - p.y, bz = pv.z - p.z;
+        let nx = ty * bz - tz * by;
+        let ny = tz * bx - tx * bz;
+        let nz = tx * by - ty * bx;
+        if (side < 0) { nx = -nx; ny = -ny; nz = -nz; }
+        const nLen = Math.hypot(nx, ny, nz) || 1;
+        verts.push(p.x, p.y, p.z, nx / nLen, ny / nLen, nz / nLen, u, v, side > 0 ? 1 : 0);
+      }
+    }
+    const stride = uSegs + 1;
+    for (let j = 0; j < vSegs; j++) {
+      for (let i = 0; i < uSegs; i++) {
+        const a = j * stride + i, b = a + 1, c = a + stride, d = c + 1;
+        if (side > 0) idx.push(a, b, d, a, d, c);
+        else idx.push(a, d, b, a, c, d);
+      }
+    }
+    return { verts, idx };
+  }
+
+  function mergeMeshes(list){
+    const verts = [], idx = [];
+    let vOffset = 0;
+    for (const m of list) {
+      for (let i = 0; i < m.verts.length; i++) verts.push(m.verts[i]);
+      for (let i = 0; i < m.idx.length; i++) idx.push(m.idx[i] + vOffset);
+      vOffset += m.verts.length / 9;
+    }
+    return { verts: new Float32Array(verts), idx: new Uint16Array(idx) };
+  }
+
+  function initWebGL(){
+    if (!gl) return false;
+    const vsSrc = `
+      attribute vec3 aPos;
+      attribute vec3 aNorm;
+      attribute vec2 aUv;
+      attribute float aSide;
+      uniform mat4 uProj;
+      uniform mat4 uModel;
+      uniform mat3 uNormMat;
+      uniform float uMode; // 0=body, 1=cap, 2=innerCard
+      uniform float uTear;
+      uniform float uVel;
+      uniform float uFly;
+      varying vec3 vNorm;
+      varying vec3 vWorldPos;
+      varying vec2 vUv;
+      varying float vSide;
+      varying float vMode;
+      varying float vTearMask;
+      void main(){
+        vec3 pos = aPos;
+        vec3 nrm = aNorm;
+        float tearMask = 0.0;
+
+        if (uMode > 0.5 && uMode < 1.5) {
+          // 顶盖 3D 翻卷物理：完整舒展地向右上前方卷起露出亮银内衬，绝不挤成碎纸团
+          float d = max(0.0, uTear - aUv.x);
+          if (d > 0.0005 || uFly > 0.001) {
+            tearMask = clamp(d * 6.0 + uFly * 2.0, 0.0, 1.0);
+            float bend = clamp(d / 0.34, 0.0, 1.0);
+            float ang = bend * 2.18 + uFly * 0.9;
+            float sA = sin(ang), cA = cos(ang);
+            // 沿局部水平轴向镜头前方与上方顺滑翻转（保留顶盖完整宽度）
+            float hingeY = (0.846 - 0.5) * 1.50;
+            float ly = pos.y - hingeY;
+            float lz = pos.z;
+            float ry = ly * cA - lz * sA;
+            float rz = ly * sA + lz * cA;
+            pos.x += d * 0.24 + uFly * 0.85;
+            pos.y = hingeY + ry + d * 0.44 + (1.0 - cA) * 0.05 + uFly * 0.72 - uFly * uFly * 0.45;
+            pos.z = rz + sin(bend * 1.57) * 0.26 + d * 0.14 + uFly * 0.35;
+            // 同步旋转法线以真实反射翻卷弧面高光
+            float rny = nrm.y * cA - nrm.z * sA;
+            float rnz = nrm.y * sA + nrm.z * cA;
+            nrm.y = rny; nrm.z = rnz;
+          } else if (uTear > 0.01) {
+            // 未撕开前沿轻微起翘受张力
+            float ahead = max(0.0, aUv.x - uTear);
+            float lift = exp(-ahead * ahead * 120.0) * 0.032 * (1.0 + abs(uVel) * 0.4);
+            pos.y += lift;
+            pos.z += lift * 0.8;
+          }
+        } else if (uMode < 0.5) {
+          // 卡包下身：随撕裂拉力产生顶部铝箔微张开与受力牵拉折皱
+          if (uTear > 0.01 && aUv.y > 0.55) {
+            float topW = clamp((aUv.y - 0.55) / 0.30, 0.0, 1.0);
+            float tornHere = clamp((uTear - aUv.x) * 8.0, 0.0, 1.0);
+            // 撕开后袋口前后两片略微张开，露出里面的闪卡与光
+            pos.z += (aSide > 0.5 ? 1.0 : -1.0) * tornHere * topW * topW * 0.068;
+            // 撕裂前沿受力微翘
+            float nearTip = exp(-pow((aUv.x - uTear) * 8.5, 2.0)) * topW;
+            pos.y += nearTip * 0.018 * (1.0 + abs(uVel) * 0.35);
+            pos.z += (aSide > 0.5 ? 1.0 : -1.0) * nearTip * 0.022;
+          }
+        } else {
+          // 袋内立体闪卡叠层：随撕裂进度缓缓探出袋口，绝对不空！
+          float lift = clamp(uTear, 0.0, 1.0) * 0.095 + uFly * 0.22;
+          pos.y += lift;
+        }
+
+        vec4 world = uModel * vec4(pos, 1.0);
+        gl_Position = uProj * world;
+        vWorldPos = world.xyz;
+        vNorm = normalize(uNormMat * nrm);
+        vUv = aUv;
+        vSide = aSide;
+        vMode = uMode;
+        vTearMask = tearMask;
+      }
+    `;
+
+    const fsSrc = `
+      precision mediump float;
+      uniform sampler2D uTex;
+      uniform float uTime;
+      uniform float uTear;
+      uniform float uFly;
+      varying vec3 vNorm;
+      varying vec3 vWorldPos;
+      varying vec2 vUv;
+      varying float vSide;
+      varying float vMode;
+      varying float vTearMask;
+
+      void main(){
+        vec3 V = normalize(vec3(0.0, 0.0, 3.6) - vWorldPos);
+        vec3 N = normalize(vNorm);
+        bool isBackFace = !gl_FrontFacing;
+        if (isBackFace) N = -N;
+
+        // 1) 袋内立体全息闪卡渲染
+        if (vMode > 1.5) {
+          float edge = smoothstep(0.0, 0.045, vUv.x) * smoothstep(0.0, 0.045, 1.0 - vUv.x) * smoothstep(0.0, 0.04, 1.0 - vUv.y);
+          vec3 cardDark = vec3(0.16, 0.04, 0.09);
+          float holoWave = sin(vUv.x * 24.0 + vUv.y * 14.0 + uTime * 3.0);
+          vec3 holo = vec3(0.95, 0.76, 0.36) * (0.45 + 0.35 * holoWave) + vec3(0.32, 0.85, 1.0) * (0.25 - 0.20 * holoWave);
+          vec3 rimCol = mix(vec3(1.0, 0.92, 0.74), cardDark + holo * 0.42, edge);
+          // 顶部边缘强金属亮线 + 袋口涌光映照
+          float topGlow = smoothstep(0.76, 0.99, vUv.y) * (0.45 + uTear * 0.75);
+          vec3 col = rimCol + vec3(1.0, 0.84, 0.52) * topGlow * 0.65;
+          gl_FragColor = vec4(col, 1.0);
+          return;
+        }
+
+        // 2) 顶盖翻卷后露出的拉丝银铝箔内衬
+        if (vMode > 0.5 && isBackFace) {
+          float brush = sin(vUv.x * 260.0) * 0.04 + sin(vUv.y * 90.0) * 0.025;
+          vec3 L1 = normalize(vec3(-0.45, 0.65, 1.0));
+          vec3 L2 = normalize(vec3(0.65, -0.25, 0.85));
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+          float diff = max(dot(N, L1), 0.0) * 0.65 + max(dot(N, L2), 0.0) * 0.35;
+          float spec = pow(max(dot(N, H1), 0.0), 28.0) * 0.95 + pow(max(dot(N, H2), 0.0), 18.0) * 0.45;
+          vec3 silver = vec3(0.68, 0.73, 0.80) * (0.48 + diff * 0.62 + brush) + vec3(1.0, 0.99, 0.97) * spec;
+          float alpha = clamp(1.0 - uFly * 1.15, 0.0, 1.0);
+          gl_FragColor = vec4(silver * alpha, alpha);
+          return;
+        }
+
+        // 3) 铝箔鼓包主体与顶盖外表面 PBR 金属着色
+        // 高频像素级微法线扰动（热封竖向压齿 + 细碎铝箔微皱纹）
+        float isSeal = step(vUv.y, 0.098) + step(0.902, vUv.y);
+        vec3 nPerturb = vec3(0.0);
+        if (isSeal > 0.5) {
+          nPerturb.x += cos(vUv.x * 195.0) * 0.32;
+        } else {
+          float vn = (vUv.y - 0.098) / 0.804;
+          float cornerProx = smoothstep(0.45, 0.95, abs(vUv.x - 0.5) * 2.0) * smoothstep(0.45, 0.95, abs(vn - 0.5) * 2.0);
+          nPerturb.x += sin(vUv.x * 38.0 + vn * 26.0) * 0.055 * cornerProx;
+          nPerturb.y += cos(vUv.x * 32.0 - vn * 30.0) * 0.055 * cornerProx;
+          // 细微金属铝箔颗粒感
+          nPerturb.x += sin(vUv.x * 140.0 + vUv.y * 85.0) * 0.015;
+        }
+        N = normalize(N + nPerturb);
+
+        vec4 texCol = texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y));
+        vec3 base = texCol.rgb;
+
+        // 双主光源（左上强主聚光 + 右下柔补光）
+        vec3 L1 = normalize(vec3(-0.48, 0.52, 1.0));
+        vec3 L2 = normalize(vec3(0.68, -0.28, 0.82));
+        vec3 H1 = normalize(L1 + V);
+        vec3 H2 = normalize(L2 + V);
+
+        float ndl1 = max(dot(N, L1), 0.0);
+        float ndl2 = max(dot(N, L2), 0.0);
+        float ndv = max(dot(N, V), 0.0);
+
+        // 真实金属粗糙度分区：热封边最锐利、鼓肚丝绒红润柔和
+        float shininess = isSeal > 0.5 ? 52.0 : 28.0;
+        float spec1 = pow(max(dot(N, H1), 0.0), shininess);
+        float spec2 = pow(max(dot(N, H2), 0.0), 16.0);
+        float fresnel = pow(1.0 - ndv, 3.0);
+
+        // 克制的全息薄膜干涉色彩（沿高光脊与边缘流动）
+        float iriPhase = ndv * 5.2 + vUv.x * 2.4 + uTime * 0.55;
+        vec3 iri = vec3(
+          0.55 + 0.45 * sin(iriPhase),
+          0.48 + 0.42 * sin(iriPhase + 2.05),
+          0.60 + 0.40 * sin(iriPhase + 4.1)
+        );
+
+        vec3 lit = base * (0.38 + ndl1 * 0.84 + ndl2 * 0.24);
+        // 柱面高光脊（温润金属白金高光）
+        lit += mix(vec3(1.0, 0.94, 0.90), iri, 0.28) * spec1 * (isSeal > 0.5 ? 0.85 : 0.62);
+        lit += vec3(1.0, 0.78, 0.74) * spec2 * 0.22;
+        // 菲涅尔冷银卷边反光（让鼓包边缘立体感爆棚）
+        lit += mix(vec3(0.86, 0.90, 0.98), vec3(1.0, 0.78, 0.56), uTear * 0.65) * fresnel * (0.58 + uTear * 0.32);
+
+        // 撕裂切口处亮银金属断面 + 袋口暖金反光
+        float distTear = abs(vUv.y - 0.846);
+        if (uTear > 0.01 && vUv.x < uTear + 0.02 && distTear < 0.022) {
+          float cutLine = smoothstep(0.022, 0.0, distTear);
+          lit += vec3(1.0, 0.96, 0.88) * cutLine * 0.72;
+        }
+        // 撕裂前沿点微暖光晕
+        if (uTear > 0.02 && uTear < 0.98) {
+          float tipD = length(vec2((vUv.x - uTear) * 1.1, (vUv.y - 0.846) * 1.6));
+          lit += vec3(1.0, 0.82, 0.46) * exp(-tipD * tipD * 48.0) * 0.55;
+        }
+
+        float alpha = (vMode > 0.5) ? clamp(1.0 - uFly * 1.15, 0.0, 1.0) : 1.0;
+        gl_FragColor = vec4(lit * alpha, alpha);
+      }
+    `;
+
+    function compile(type, src){
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        console.warn('WebGL shader err:', gl.getShaderInfoLog(s));
+        return null;
+      }
+      return s;
+    }
+    const vs = compile(gl.VERTEX_SHADER, vsSrc);
+    const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return false;
+    prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+
+    // 1) 卡包下身（正面 + 背面，顶部沿锯齿撕裂曲线裁切）
+    const bodyF = buildStripMesh(36, 40, () => 0.0, u => V_TEAR + tearTooth(u), 1);
+    const bodyB = buildStripMesh(36, 40, () => 0.0, u => V_TEAR + tearTooth(u), -1);
+    const bodyM = mergeMeshes([bodyF, bodyB]);
+    bodyCount = bodyM.idx.length;
+    bodyBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bodyBuf); gl.bufferData(gl.ARRAY_BUFFER, bodyM.verts, gl.STATIC_DRAW);
+    bodyIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bodyIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bodyM.idx, gl.STATIC_DRAW);
+
+    // 2) 完整 3D 顶盖（仅正面，开启双面渲染，背面由片元着色器渲染拉丝银铝箔内衬）
+    const capM = buildStripMesh(36, 10, u => V_TEAR + tearTooth(u), () => 1.0, 1);
+    capCount = capM.idx.length;
+    capBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, capBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(capM.verts), gl.STATIC_DRAW);
+    capIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, capIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(capM.idx), gl.STATIC_DRAW);
+
+    // 3) 袋内立体全息闪卡叠层（放在前后两片鼓包之间）
+    const cw = PACK_W * 0.41, chTop = (0.865 - 0.5) * PACK_H, chBot = (0.20 - 0.5) * PACK_H;
+    const cardVerts = new Float32Array([
+      -cw, chBot, 0.012,  0,0,1, 0,0, 1,
+       cw, chBot, 0.012,  0,0,1, 1,0, 1,
+       cw, chTop, 0.012,  0,0,1, 1,1, 1,
+      -cw, chTop, 0.012,  0,0,1, 0,1, 1
+    ]);
+    const cardIndices = new Uint16Array([0,1,2, 0,2,3]);
+    cardCount = cardIndices.length;
+    cardBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, cardBuf); gl.bufferData(gl.ARRAY_BUFFER, cardVerts, gl.STATIC_DRAW);
+    cardIdx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cardIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, cardIndices, gl.STATIC_DRAW);
+
+    // 上传卡面贴图
+    tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texCanvas);
+
+    // 异步加载内联 LOGO PNG 绘制到高清卡面纹理中
+    const img = new Image();
+    img.onload = () => {
+      paintPackTexture(img);
+      if (gl && tex) {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texCanvas);
+      }
+    };
+    img.src = LOGO_DATA_URI;
+
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    return true;
+  }
+
+  const glReady = initWebGL();
+
+  // 简易 4x4 矩阵运算
+  function mat4Perspective(fovRad, aspect, near, far){
+    const f = 1 / Math.tan(fovRad / 2), nf = 1 / (near - far);
+    return new Float32Array([f / aspect,0,0,0, 0,f,0,0, 0,0,(far + near) * nf,-1, 0,0,2 * far * near * nf,0]);
+  }
+  function mat4Model(rx, ry, rz, tx, ty, tz){
+    const cx = Math.cos(rx), sx = Math.sin(rx);
+    const cy = Math.cos(ry), sy = Math.sin(ry);
+    const cz = Math.cos(rz), sz = Math.sin(rz);
+    // R = Rz * Ry * Rx
+    const m00 = cz * cy, m01 = cz * sy * sx - sz * cx, m02 = cz * sy * cx + sz * sx;
+    const m10 = sz * cy, m11 = sz * sy * sx + cz * cx, m12 = sz * sy * cx - cz * sx;
+    const m20 = -sy,     m21 = cy * sx,                m22 = cy * cx;
+    return {
+      m4: new Float32Array([m00,m10,m20,0, m01,m11,m21,0, m02,m12,m22,0, tx,ty,tz,1]),
+      n3: new Float32Array([m00,m10,m20, m01,m11,m21, m02,m12,m22])
+    };
+  }
+
+  // 上层 2D 撕裂特效粒子（袋口涌光 + 金属火花 + 银色铝箔碎屑）
+  const sparks = [];
+  let lastSparkTear = 0;
+  function emitSparks(tearP, vel, burstCount){
+    const leftX = 56, rightX = 254, tearY = 86;
+    const tipX = leftX + (rightX - leftX) * Math.min(1, tearP);
+    const n = burstCount || (Math.abs(vel) > 0.45 ? 4 : 2);
+    for (let i = 0; i < n; i++) {
+      if (sparks.length > 65) sparks.shift();
+      const isShard = Math.random() > 0.68;
+      sparks.push({
+        x: tipX + (Math.random() - 0.5) * 8,
+        y: tearY + (Math.random() - 0.5) * 6,
+        vx: (Math.random() - 0.25) * 3.8 + Math.min(3.0, Math.abs(vel || 0) * 2.2),
+        vy: -1.6 - Math.random() * 3.8,
+        r: isShard ? (1.8 + Math.random() * 2.2) : (1.1 + Math.random() * 1.8),
+        a: 1.0,
+        decay: isShard ? 0.028 : 0.036,
+        gold: Math.random() > 0.42,
+        shard: isShard,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.28
+      });
+    }
+  }
+
+  const state = {
+    tear: 0, vel: 0, fly: 0,
+    rx: 0, ry: 0, rz: 0, ty: 0,
+    targetRx: 0, targetRy: 0, targetRz: 0,
+    alive: true, paused: false, raf: 0
+  };
+  const projMat = mat4Perspective(34 * Math.PI / 180, W_CSS / H_CSS, 0.1, 20.0);
+
+  function drawOverlayFx(t){
+    fx.clearRect(0, 0, W_CSS, H_CSS);
+    const tp = state.tear;
+    const leftX = 56, rightX = 254, tearY = 86;
+    const tipX = leftX + (rightX - leftX) * Math.min(1, tp);
+
+    // 1) 袋口能量涌光（撕开缝隙越宽，从袋内涌出的神秘暖金/绯红光幕越强烈！）
+    if (tp > 0.025) {
+      const span = Math.max(8, tipX - leftX);
+      const midX = leftX + span * 0.5;
+      const power = Math.min(1, tp * 1.25) * Math.max(0, 1 - state.fly * 0.65);
+      fx.save();
+      fx.globalCompositeOperation = 'lighter';
+      // 向上扩散的温暖金红光扇
+      const fanG = fx.createRadialGradient(midX, tearY + 2, 4, midX, tearY - 24, Math.max(46, span * 0.72));
+      fanG.addColorStop(0, 'rgba(255,248,218,' + (0.62 * power).toFixed(3) + ')');
+      fanG.addColorStop(0.28, 'rgba(255,196,104,' + (0.42 * power).toFixed(3) + ')');
+      fanG.addColorStop(0.62, 'rgba(235,54,88,' + (0.20 * power).toFixed(3) + ')');
+      fanG.addColorStop(1, 'rgba(235,54,88,0)');
+      fx.fillStyle = fanG;
+      fx.beginPath();
+      fx.ellipse(midX, tearY - 12, span * 0.62 + 18, 48 + tp * 34, 0, Math.PI, 0);
+      fx.lineTo(tipX + 12, tearY + 8);
+      fx.lineTo(leftX - 12, tearY + 8);
+      fx.closePath();
+      fx.fill();
+
+      // 沿撕裂口内部发出的细腻光束射线
+      const rays = 4;
+      for (let i = 0; i < rays; i++) {
+        const u = (i + 0.5) / rays;
+        const rx = leftX + span * u;
+        const sway = Math.sin(t * 2.4 + i * 1.7) * 6;
+        const rayH = (36 + tp * 48) * (0.7 + 0.3 * Math.sin(i * 2.1 + 0.6));
+        const rg = fx.createLinearGradient(rx, tearY + 2, rx + sway, tearY - rayH);
+        rg.addColorStop(0, 'rgba(255,242,196,' + (0.44 * power).toFixed(3) + ')');
+        rg.addColorStop(0.55, 'rgba(255,176,92,' + (0.16 * power).toFixed(3) + ')');
+        rg.addColorStop(1, 'rgba(255,120,90,0)');
+        fx.fillStyle = rg;
+        fx.beginPath();
+        fx.moveTo(rx - 5, tearY + 3);
+        fx.lineTo(rx + 5, tearY + 3);
+        fx.lineTo(rx + sway + 14, tearY - rayH);
+        fx.lineTo(rx + sway - 14, tearY - rayH);
+        fx.closePath();
+        fx.fill();
+      }
+
+      // 撕裂前沿高亮光斑（手拉到哪、能量火花光斑跟到哪）
+      if (tp < 0.99 && state.fly <= 0.01) {
+        const tipG = fx.createRadialGradient(tipX, tearY, 1, tipX, tearY, 26);
+        tipG.addColorStop(0, 'rgba(255,255,248,0.98)');
+        tipG.addColorStop(0.28, 'rgba(255,220,136,0.78)');
+        tipG.addColorStop(0.65, 'rgba(255,82,108,0.28)');
+        tipG.addColorStop(1, 'rgba(255,60,90,0)');
+        fx.fillStyle = tipG;
+        fx.beginPath(); fx.arc(tipX, tearY, 26, 0, Math.PI * 2); fx.fill();
+      }
+      fx.restore();
+    }
+
+    // 2) 金属火花与银色铝箔碎屑粒子更新绘制
+    if (sparks.length) {
+      fx.save();
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.16; sp.vx *= 0.97; sp.rot += sp.vrot; sp.a -= sp.decay;
+        if (sp.a <= 0.02) { sparks.splice(i, 1); continue; }
+        fx.save();
+        fx.translate(sp.x, sp.y);
+        fx.rotate(sp.rot);
+        if (sp.shard) {
+          fx.fillStyle = sp.gold ? ('rgba(255,228,156,' + sp.a.toFixed(2) + ')') : ('rgba(226,238,252,' + sp.a.toFixed(2) + ')');
+          fx.fillRect(-sp.r, -sp.r * 0.45, sp.r * 2, sp.r * 0.9);
+        } else {
+          fx.globalCompositeOperation = 'lighter';
+          const sg = fx.createRadialGradient(0, 0, 0, 0, 0, sp.r * 2.4);
+          sg.addColorStop(0, 'rgba(255,255,250,' + sp.a.toFixed(2) + ')');
+          sg.addColorStop(0.45, sp.gold ? ('rgba(255,212,118,' + (sp.a * 0.8).toFixed(2) + ')') : ('rgba(205,232,255,' + (sp.a * 0.75).toFixed(2) + ')'));
+          sg.addColorStop(1, 'rgba(255,255,255,0)');
+          fx.fillStyle = sg;
+          fx.beginPath(); fx.arc(0, 0, sp.r * 2.4, 0, Math.PI * 2); fx.fill();
+        }
+        fx.restore();
+      }
+      fx.restore();
+    }
+  }
+
+  function bindMesh(buf, idxBuf){
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+    const stride = 9 * 4;
+    const aPos = gl.getAttribLocation(prog, 'aPos');
+    const aNorm = gl.getAttribLocation(prog, 'aNorm');
+    const aUv = gl.getAttribLocation(prog, 'aUv');
+    const aSide = gl.getAttribLocation(prog, 'aSide');
+    gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(aNorm); gl.vertexAttribPointer(aNorm, 3, gl.FLOAT, false, stride, 12);
+    gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, stride, 24);
+    gl.enableVertexAttribArray(aSide); gl.vertexAttribPointer(aSide, 1, gl.FLOAT, false, stride, 32);
+  }
+
+  function renderFrame(now){
+    if (!state.alive || !glCanvas.isConnected) { state.raf = 0; return; }
+    state.raf = requestAnimationFrame(renderFrame);
+    if (state.paused || document.hidden) return;
+
+    const t = now * 0.001;
+    // 柔和平滑插值 3D 姿态 + 静止时极细腻呼吸微浮（一眼看出 3D 鼓包厚度！）
+    const idleMix = (state.tear < 0.01 && Math.abs(state.targetRx) < 0.001 && Math.abs(state.targetRy) < 0.001 && !REDUCED_MOTION()) ? 1 : 0;
+    const breathRy = idleMix * Math.sin(t * 1.15) * 0.11;
+    const breathRx = idleMix * Math.cos(t * 0.92) * 0.045;
+    const breathTy = idleMix * Math.sin(t * 1.4) * 0.022;
+
+    state.rx += (state.targetRx + breathRx - state.rx) * 0.16;
+    state.ry += (state.targetRy + breathRy - state.ry) * 0.16;
+    state.rz += (state.targetRz - state.rz) * 0.18;
+    state.ty += (breathTy - state.ty) * 0.14;
+
+    if (glReady) {
+      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(prog);
+
+      const { m4, n3 } = mat4Model(state.rx, state.ry, state.rz, 0, state.ty - 0.06, -3.28);
+      gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uProj'), false, projMat);
+      gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uModel'), false, m4);
+      gl.uniformMatrix3fv(gl.getUniformLocation(prog, 'uNormMat'), false, n3);
+      gl.uniform1f(gl.getUniformLocation(prog, 'uTime'), t);
+      gl.uniform1f(gl.getUniformLocation(prog, 'uTear'), state.tear);
+      gl.uniform1f(gl.getUniformLocation(prog, 'uVel'), state.vel);
+      gl.uniform1f(gl.getUniformLocation(prog, 'uFly'), state.fly);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(gl.getUniformLocation(prog, 'uTex'), 0);
+
+      const uMode = gl.getUniformLocation(prog, 'uMode');
+      // 1) 袋内立体全息闪卡（仅撕开后可见，填满开口绝不发空）
+      if (state.tear > 0.015) {
+        gl.disable(gl.CULL_FACE);
+        gl.uniform1f(uMode, 2.0);
+        bindMesh(cardBuf, cardIdx);
+        gl.drawElements(gl.TRIANGLES, cardCount, gl.UNSIGNED_SHORT, 0);
+      }
+      // 2) 卡包鼓包下身
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+      gl.uniform1f(uMode, 0.0);
+      bindMesh(bodyBuf, bodyIdx);
+      gl.drawElements(gl.TRIANGLES, bodyCount, gl.UNSIGNED_SHORT, 0);
+      // 3) 完整 3D 翻卷顶盖（双面可见：正面压边、背面拉丝银内衬）
+      if (state.fly < 0.96) {
+        gl.disable(gl.CULL_FACE);
+        gl.uniform1f(uMode, 1.0);
+        bindMesh(capBuf, capIdx);
+        gl.drawElements(gl.TRIANGLES, capCount, gl.UNSIGNED_SHORT, 0);
+      }
+    }
+    drawOverlayFx(t);
+  }
+  state.raf = requestAnimationFrame(renderFrame);
+
+  return {
+    setTear(p, vel){
+      const prev = state.tear;
+      state.tear = Math.max(0, Math.min(1, p));
+      state.vel = vel || 0;
+      if (state.tear > 0.03 && state.tear < 0.99 && state.tear - lastSparkTear > 0.035) {
+        lastSparkTear = state.tear;
+        emitSparks(state.tear, vel, 0);
+      } else if (state.tear <= 0.02) {
+        lastSparkTear = 0;
+      }
+      // 撕扯时整包向右微倾斜受张力
+      state.targetRz = -(state.tear * 0.065 + Math.max(-0.5, Math.min(1.5, state.vel)) * 0.045);
+      state.targetRy = state.tear * 0.14 + Math.max(-0.5, Math.min(1.5, state.vel)) * 0.06;
+      state.targetRx = -state.tear * 0.04;
+      if (state.tear === 0 && prev > 0) { state.targetRx = 0; state.targetRy = 0; state.targetRz = 0; }
+    },
+    setImpulse(rx, ry, rz){
+      state.targetRx = rx; state.targetRy = ry; state.targetRz = rz;
+    },
+    setTilt(nx, ny){
+      state.targetRy = nx * 0.42;
+      state.targetRx = ny * 0.26;
+      state.targetRz = -nx * 0.04;
+    },
+    resetTilt(){
+      state.targetRx = 0; state.targetRy = 0; state.targetRz = 0;
+    },
+    setFly(f){ state.fly = Math.max(0, Math.min(1.2, f)); },
+    burstSparks(){ emitSparks(0.95, 1.4, 22); },
+    setPaused(p){ state.paused = !!p; },
+    destroy(){ state.alive = false; if (state.raf) cancelAnimationFrame(state.raf); }
+  };
+}
+
 function mountPackStage(container, opts){
   // opts: {
   //   cardCount, packLabel, guideText,
@@ -2224,8 +2884,9 @@ function mountPackStage(container, opts){
         '<canvas class="packFx"></canvas>' +
         '<button type="button" class="packSoundBtn' + (FoilAudio.isMuted() ? ' muted' : '') + '" aria-label="切换拆包音效" title="切换拆包音效">' + (FoilAudio.isMuted() ? '🔇' : '🔊') + '</button>' +
         '<div class="godBanner">神包降临</div>' +
-        '<div class="packShell">' +
-          '<canvas class="tearCanvas" aria-hidden="true"></canvas>' +
+        '<div class="pack3dWrap">' +
+          '<canvas class="packGlCanvas" aria-hidden="true"></canvas>' +
+          '<canvas class="packOverlayCanvas" aria-hidden="true"></canvas>' +
           '<div class="packTearZone" role="slider" aria-label="向右撕开封口" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">' +
             '<div class="tearTab" aria-hidden="true"></div>' +
             '<div class="tearHintTrack">' +
@@ -2233,22 +2894,10 @@ function mountPackStage(container, opts){
               '<span class="tearChevrons"><span></span><span></span><span></span></span>' +
             '</div>' +
           '</div>' +
-          '<div class="packBody">' +
-            '<div class="packCrimpTop"></div>' +
-            '<div class="packPillowCreases"></div>' +
-            '<div class="packRipple"></div>' +
-            '<div class="packArt">' +
-              '<div class="packHead"><div class="packLogoNum">秘密逃联盟</div><div class="packSub">SECRET ESCAPE · FOIL</div></div>' +
-              '<div class="packBrandWrap"><img class="packBrandImg" src="' + LOGO_DATA_URI + '" alt="秘密逃联盟"></div>' +
-              '<div class="packFoot"><div class="packCountPill">' + esc(countLabel) + '</div><div class="packSerial">LIMITED COLLECTOR SERIES</div></div>' +
-            '</div>' +
-            '<div class="packDomeSpec"></div>' +
-            '<div class="packDomeGlint"></div>' +
-            '<div class="packCrimpBot"></div>' +
-          '</div>' +
+          '<div class="packTiltZone" aria-hidden="true"></div>' +
         '</div>' +
         '<div class="packFloorShadow"></div>' +
-        '<div class="packGuide">' + esc(opts.guideText || '向右撕开封口') + '</div>' +
+        '<div class="packGuide">' + esc(opts.guideText || '按住顶部封口向右撕开') + '</div>' +
         '<div class="packErr">' + (errMsg ? esc(errMsg) : '') + '</div>' +
         '<div class="peekWrap">' +
           '<div class="peekProgress"></div>' +
@@ -2263,21 +2912,12 @@ function mountPackStage(container, opts){
     const soundBtn = container.querySelector('.packSoundBtn');
     const fxCanvas = container.querySelector('.packFx');
     const godBanner = container.querySelector('.godBanner');
-    const shell = container.querySelector('.packShell');
-    const packBody = container.querySelector('.packBody');
+    const packWrap = container.querySelector('.pack3dWrap');
+    const glCanvas = container.querySelector('.packGlCanvas');
+    const overlayCanvas = container.querySelector('.packOverlayCanvas');
     const floorShadow = container.querySelector('.packFloorShadow');
-    const crimpTop = container.querySelector('.packCrimpTop');
-    const rippleEl = container.querySelector('.packRipple');
-    if (soundBtn) {
-      soundBtn.onclick = (e) => {
-        e.stopPropagation();
-        const isM = FoilAudio.toggleMute();
-        soundBtn.classList.toggle('muted', isM);
-        soundBtn.textContent = isM ? '🔇' : '🔊';
-      };
-    }
-    const tearCanvas = container.querySelector('.tearCanvas');
     const tearZone = container.querySelector('.packTearZone');
+    const tiltZone = container.querySelector('.packTiltZone');
     const tearTab = container.querySelector('.tearTab');
     const hintTrack = container.querySelector('.tearHintTrack');
     const guideEl = container.querySelector('.packGuide');
@@ -2288,83 +2928,34 @@ function mountPackStage(container, opts){
     const peekActionBar = container.querySelector('.peekActionBar');
     const summaryEl = container.querySelector('.packSummary');
     const skipHint = container.querySelector('.skipHint');
-    // 离屏或切后台时暂停拆包舞台循环动画，降低低端机功耗
+
+    if (soundBtn) {
+      soundBtn.onclick = (e) => {
+        e.stopPropagation();
+        const isM = FoilAudio.toggleMute();
+        soundBtn.classList.toggle('muted', isM);
+        soundBtn.textContent = isM ? '🔇' : '🔊';
+      };
+    }
+
+    const pack3d = createFoilPack3D(glCanvas, overlayCanvas, countLabel);
     if ('IntersectionObserver' in window) {
       const stageIO = new IntersectionObserver(entries => {
-        if (!stageEl.isConnected) { stageIO.disconnect(); return; }
-        stageEl.classList.toggle('isPaused', !entries[0].isIntersecting);
+        if (!stageEl.isConnected) { stageIO.disconnect(); pack3d.destroy(); return; }
+        const vis = entries[0].isIntersecting;
+        stageEl.classList.toggle('isPaused', !vis);
+        pack3d.setPaused(!vis);
       }, { threshold: 0.05 });
       stageIO.observe(stageEl);
     }
 
-    // Canvas 物理铝箔撕裂引擎 v5.6.6
-    // 开源借鉴（MIT）：
-    // 1) andrewplummer/peel-js — 滚卷圆柱贴图几何（外层绯红金膜与内衬拉丝银底平滑翻转）
-    // 2) JonasGruenwald/verlet-ts / anuraghazra/Verly.js — 28 节点 Verlet 柔体质点链与距离约束
-    // 3) amandaghassaei/OrigamiSimulator — 撕裂前沿对角剪切与泊松应力折皱法向高光
-    const TC_W = 356, TC_H = 230, OX = 52, OY = 110, STRIP_W = 228, STRIP_H = 42;
-    const tDpr = Math.min(window.devicePixelRatio || 1, 2);
-    tearCanvas.width = Math.round(TC_W * tDpr);
-    tearCanvas.height = Math.round(TC_H * tDpr);
-    const tCtx = tearCanvas.getContext('2d');
-    tCtx.setTransform(tDpr, 0, 0, tDpr, 0, 0);
-
-    const N_NODES = 28;
-    const REST_SEG = STRIP_W / (N_NODES - 1);
-    let foilNodes = [], toothY = [], tearFibers = [], resistBumps = [];
-
-    function buildFoilSegments(){
-      foilNodes = []; toothY = []; tearFibers = [];
-      resistBumps = [
-        { p: 0.24 + Math.random() * 0.08, s: 0.032 },
-        { p: 0.52 + Math.random() * 0.08, s: 0.042 },
-        { p: 0.78 + Math.random() * 0.07, s: 0.038 }
-      ];
-      for (let i = 0; i < N_NODES; i++) {
-        const x = OX + i * REST_SEG;
-        const y = OY + STRIP_H * 0.5;
-        foilNodes.push({ x, y, px: x, py: y, restX: x, restY: y, phase: Math.random() * Math.PI * 2 });
-        toothY.push((Math.random() - 0.5) * 3.8 + Math.sin(i * 1.45) * 1.4);
-      }
-      for (let fx = 3; fx < STRIP_W - 2; fx += 3.5 + Math.random() * 3.0) {
-        tearFibers.push({ x: fx, len: 2.0 + Math.random() * 3.8, ang: -0.85 + Math.random() * 1.7, bright: 0.52 + Math.random() * 0.45 });
-      }
-    }
-    buildFoilSegments();
-
+    const resistBumps = [
+      { p: 0.24 + Math.random() * 0.06, s: 0.036 },
+      { p: 0.54 + Math.random() * 0.06, s: 0.044 },
+      { p: 0.80 + Math.random() * 0.05, s: 0.038 }
+    ];
     let dragging = false, startX = 0, lastX = 0, lastT = 0, curVel = 0;
-    let progress = 0, maxTearReached = 0, residualCrease = 0, lastSparkX = 0;
-    let springRaf = 0, autoRipRaf = 0, flyRaf = 0, flyState = null;
-    const tearSparks = [];
-
-    function spawnTearSparks(x, y, vel){
-      if (REDUCED_MOTION() || FX_TIER.get() >= 2) return;
-      const n = Math.abs(vel || 0) > 0.45 ? 2 : 1;
-      for (let i = 0; i < n; i++) {
-        if (tearSparks.length >= 18) tearSparks.shift();
-        tearSparks.push({
-          x: x + (Math.random() - 0.5) * 4,
-          y: y + (Math.random() - 0.5) * 4,
-          vx: (Math.random() - 0.2) * 2.4 + Math.min(2.2, Math.abs(vel || 0) * 1.4),
-          vy: -1.4 - Math.random() * 2.1,
-          r: 0.9 + Math.random() * 1.3,
-          a: 0.92,
-          gold: Math.random() > 0.58
-        });
-      }
-    }
-    function drawTearSparks(ctx){
-      if (!tearSparks.length) return;
-      ctx.save();
-      for (let i = tearSparks.length - 1; i >= 0; i--) {
-        const sp = tearSparks[i];
-        sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.14; sp.vx *= 0.96; sp.a -= 0.045;
-        if (sp.a <= 0.02) { tearSparks.splice(i, 1); continue; }
-        ctx.fillStyle = sp.gold ? ('rgba(255,228,158,' + sp.a.toFixed(2) + ')') : ('rgba(235,245,255,' + sp.a.toFixed(2) + ')');
-        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-    }
+    let progress = 0, springRaf = 0, autoRipRaf = 0, flyRaf = 0;
 
     function cancelTearAnims(){
       if (springRaf) { cancelAnimationFrame(springRaf); springRaf = 0; }
@@ -2374,443 +2965,77 @@ function mountPackStage(container, opts){
     function mapPhysicalProgress(rawP){
       const r = Math.max(0, Math.min(1.16, rawP));
       if (r <= 0) return 0;
-      let p = r < 0.08 ? r * 0.88 : 0.0704 + (r - 0.08) * 0.99;
+      let p = r < 0.08 ? r * 0.86 : 0.0688 + (r - 0.08) * 1.0;
       let resist = 0;
       for (let i = 0; i < resistBumps.length; i++) {
-        const b = resistBumps[i], dist = (p - b.p) / 0.07;
+        const b = resistBumps[i], dist = (p - b.p) / 0.065;
         resist += Math.exp(-dist * dist) * b.s * Math.sin(dist * 2.8);
       }
-      return Math.max(0, Math.min(1, p - resist * 0.25));
-    }
-    function solveVerletStrip(tornX, vp, vel){
-      const tearIdxFloat = (tornX / STRIP_W) * (N_NODES - 1);
-      const tearIdx = Math.min(N_NODES - 1, Math.max(0, Math.floor(tearIdxFloat)));
-      const vBoost = Math.max(-0.5, Math.min(1.6, vel || 0));
-      const peelSpanX = OX + tornX;
-
-      // v5.7.3 真实撕包翻卷几何：
-      // 已撕开铝箔条带以撕裂点 peelSpanX 为铰链，随手指向右上方翻转卷曲（露出亮银内衬），不再向左上飘成软丝带
-      for (let i = 0; i < N_NODES; i++) {
-        const nd = foilNodes[i];
-        if (i >= tearIdx && vp < 0.995) {
-          const dist = Math.max(0, (i - tearIdxFloat) * REST_SEG);
-          const buckle = (vp > 0.015 && dist < 34) ? -Math.sin((1 - dist / 34) * Math.PI * 1.55) * (2.4 + Math.abs(vBoost) * 2.0) * (1 - dist / 34) : 0;
-          nd.x = nd.restX;
-          nd.y = nd.restY + buckle;
-          nd.px = nd.x; nd.py = nd.y;
-        } else {
-          // s = 距当前撕裂前沿的弧长（s=0 在撕裂铰链，s 最大在左侧拉手端）
-          const s = (tearIdxFloat - i) * REST_SEG;
-          const foldR = 11 + Math.min(12, vp * 10);
-          // 紧贴撕裂点先做一个紧凑 180° 铝箔翻折弧，随后顺着手指拉力向右上方舒展并带自然下垂弧度
-          const arcTheta = Math.min(Math.PI * 0.92, s / foldR);
-          const tail = Math.max(0, s - foldR * Math.PI * 0.92);
-          const lift = Math.min(46, 12 + vp * 26 + Math.max(0, vBoost) * 8);
-          const forwardReach = tail * (0.72 + vp * 0.16);
-          const droop = (tail * tail) * 0.00055;
-          const targetX = peelSpanX - Math.sin(arcTheta) * foldR * 0.42 + (1 - Math.cos(arcTheta)) * foldR * 0.32 + forwardReach * 0.56 - tail * 0.24;
-          const targetY = OY + STRIP_H * 0.52 - Math.sin(arcTheta * 0.55) * foldR * 1.25 - (tail / Math.max(1, STRIP_W)) * lift * 1.35 + droop + Math.sin(s * 0.07) * 2.2;
-          const vx = (nd.x - nd.px) * 0.52;
-          const vy = (nd.y - nd.py) * 0.52;
-          nd.px = nd.x; nd.py = nd.y;
-          nd.x += (targetX - nd.x) * 0.82 + vx * 0.12;
-          nd.y += (targetY - nd.y) * 0.82 + vy * 0.12;
-        }
-      }
-      // 4 次距离约束松弛，保持铝箔条带物理定长不拉伸变形
-      for (let iter = 0; iter < 4; iter++) {
-        for (let i = 0; i < Math.min(N_NODES - 1, tearIdx); i++) {
-          const a = foilNodes[i], b = foilNodes[i + 1];
-          const dx = b.x - a.x, dy = b.y - a.y;
-          const dist = Math.hypot(dx, dy) || 0.0001;
-          const diff = (dist - REST_SEG) / dist;
-          if (i + 1 === tearIdx && vp < 0.995) {
-            a.x += dx * diff;
-            a.y += dy * diff;
-          } else {
-            a.x += dx * diff * 0.5; a.y += dy * diff * 0.5;
-            b.x -= dx * diff * 0.5; b.y -= dy * diff * 0.5;
-          }
-        }
-      }
-      return tearIdx;
-    }
-    function buildCurledRibbonMesh(tearIdx, vp){
-      const count = Math.max(0, Math.min(N_NODES - 1, tearIdx));
-      if (count < 1) return [];
-      // 预计算平滑节点法向量，确保相邻 quad 边点严丝合缝无台阶断口
-      const norms = [];
-      for (let i = 0; i <= count; i++) {
-        const pPrev = foilNodes[Math.max(0, i - 1)];
-        const pNext = foilNodes[Math.min(count, i + 1)];
-        const dx = pNext.x - pPrev.x, dy = pNext.y - pPrev.y;
-        const len = Math.hypot(dx, dy) || 1;
-        norms.push({ nx: -dy / len, ny: dx / len, ang: Math.atan2(dy, dx), tx: dx / len });
-      }
-      const quads = [];
-      for (let i = 0; i < count; i++) {
-        const a = foilNodes[i], b = foilNodes[i + 1];
-        const na = norms[i], nb = norms[i + 1];
-        const sNorm = (count - i) / Math.max(1, count);
-        const hA = STRIP_H * 0.42 * (0.82 + 0.18 * Math.cos(sNorm * 1.4));
-        const hB = STRIP_H * 0.42 * (0.82 + 0.18 * Math.cos(((count - i - 1) / Math.max(1, count)) * 1.4));
-        // peel-js 翻转判定：撕裂起卷段翻出拉丝银内衬，中后段可见绯红金外膜交替反射
-        const isSilver = sNorm < 0.72 || Math.sin(na.ang * 1.4 + sNorm * 2.2) > -0.15;
-        const lightVal = Math.max(-1, Math.min(1, Math.sin(na.ang * 1.8 + sNorm * 3.4 + vp * 2.0)));
-        quads.push({
-          i, sNorm, isSilver, lightVal,
-          pTL: { x: a.x - na.nx * hA, y: a.y - na.ny * hA },
-          pTR: { x: b.x - nb.nx * hB, y: b.y - nb.ny * hB },
-          pBR: { x: b.x + nb.nx * hB, y: b.y + nb.ny * hB },
-          pBL: { x: a.x + na.nx * hA, y: a.y + na.ny * hA },
-          depth: i
-        });
-      }
-      return quads;
-    }
-    function drawRibbonQuad(ctx, q, isTab){
-      const { pTL, pTR, pBR, pBL, isSilver, lightVal, sNorm } = q;
-      // 柔和投影贴合包身
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(pTL.x + 2, pTL.y + 6); ctx.lineTo(pTR.x + 2, pTR.y + 6);
-      ctx.lineTo(pBR.x + 2, pBR.y + 7); ctx.lineTo(pBL.x + 2, pBL.y + 7);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(0,0,0,' + (0.20 + (1 - sNorm) * 0.16).toFixed(2) + ')';
-      ctx.fill();
-      ctx.restore();
-
-      // 平滑金属拉丝渐变 + 滚卷高光带
-      const g = ctx.createLinearGradient(pTL.x, pTL.y, pBL.x, pBL.y);
-      if (isSilver) {
-        const hi = Math.max(0, lightVal);
-        g.addColorStop(0, hi > 0.2 ? '#ffffff' : '#dce4ee');
-        g.addColorStop(0.28, '#eef3fa');
-        g.addColorStop(0.56, hi > 0 ? '#9aa7b8' : '#738092');
-        g.addColorStop(0.84, '#cdd6e4');
-        g.addColorStop(1, '#f8fbff');
-      } else {
-        const warm = 0.5 + lightVal * 0.5;
-        g.addColorStop(0, warm > 0.58 ? '#ffb0bc' : '#7a192c');
-        g.addColorStop(0.26, warm > 0.45 ? '#b3213c' : '#581120');
-        g.addColorStop(0.62, '#3c0b16');
-        g.addColorStop(1, '#1a050a');
-      }
-      ctx.beginPath();
-      ctx.moveTo(pTL.x, pTL.y); ctx.lineTo(pTR.x, pTR.y);
-      ctx.lineTo(pBR.x, pBR.y); ctx.lineTo(pBL.x, pBL.y);
-      ctx.closePath();
-      ctx.fillStyle = g; ctx.fill();
-
-      // 细腻卷边高光与金属细纹（替代生硬多边形三角锯齿）
-      ctx.save();
-      ctx.lineWidth = isSilver ? 1.15 : 0.85;
-      ctx.strokeStyle = isSilver ? 'rgba(255,255,255,.78)' : 'rgba(255,204,172,.38)';
-      ctx.beginPath(); ctx.moveTo(pTL.x, pTL.y); ctx.lineTo(pTR.x, pTR.y); ctx.stroke();
-      ctx.lineWidth = 0.7;
-      ctx.strokeStyle = isSilver ? 'rgba(130,145,165,.32)' : 'rgba(0,0,0,.30)';
-      ctx.beginPath(); ctx.moveTo(pBL.x, pBL.y); ctx.lineTo(pBR.x, pBR.y); ctx.stroke();
-      // 滚卷圆柱顶嵴微亮线（OrigamiSimulator 折痕法向过渡）
-      if (Math.abs(lightVal) > 0.35) {
-        const mx0 = (pTL.x + pBL.x) * 0.5, my0 = (pTL.y + pBL.y) * 0.5;
-        const mx1 = (pTR.x + pBR.x) * 0.5, my1 = (pTR.y + pBR.y) * 0.5;
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = isSilver ? 'rgba(255,255,255,.55)' : 'rgba(255,214,196,.42)';
-        ctx.beginPath(); ctx.moveTo(mx0, my0); ctx.lineTo(mx1, my1); ctx.stroke();
-      }
-      ctx.restore();
-
-      if (isTab) {
-        ctx.save();
-        const tx = (pTL.x + pBL.x) * 0.5 - 6, ty = (pTL.y + pBL.y) * 0.5;
-        ctx.translate(tx, ty);
-        ctx.rotate(Math.atan2(pBL.y - pTL.y, pBL.x - pTL.x) - Math.PI / 2);
-        const tg = ctx.createLinearGradient(-9, -10, 9, 10);
-        tg.addColorStop(0, '#ff6a7b'); tg.addColorStop(0.55, '#b80f2c'); tg.addColorStop(1, '#580614');
-        ctx.fillStyle = tg; ctx.strokeStyle = 'rgba(255,224,176,.9)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.roundRect(-9, -10, 17, 20, 3); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fff4d4';
-        ctx.beginPath(); ctx.moveTo(-2, -4.5); ctx.lineTo(4.5, 0); ctx.lineTo(-2, 4.5); ctx.closePath(); ctx.fill();
-        ctx.restore();
-      }
-    }
-    function drawPackStressWrinkles(ctx, tornX, vp, vel){
-      // OrigamiSimulator 对角剪切 / 泊松应力折皱（平滑羽化高光与暗谷）
-      const intensity = Math.max(vp > 0.015 ? Math.min(1, vp * 1.15 + Math.abs(vel || 0) * 0.25) : 0, residualCrease * 0.55);
-      if (intensity <= 0.02) return;
-      const anchorX = OX + Math.max(8, tornX), anchorY = OY + STRIP_H;
-      ctx.save();
-      ctx.beginPath(); ctx.rect(OX + 1, anchorY - 1, STRIP_W - 2, 76); ctx.clip();
-      for (let i = 0; i < 8; i++) {
-        const t = (i / 7) * 2 - 1;
-        const spreadX = anchorX + t * (46 + intensity * 48) + (t > 0 ? 12 : -6);
-        const endY = anchorY + 24 + (1 - Math.abs(t) * 0.42) * (38 * intensity + 12);
-        const ctrlX = anchorX + t * 22 + Math.sin(i * 1.6 + vp * 6) * 4;
-        const ctrlY = anchorY + 13 + Math.abs(t) * 7;
-        const alpha = (0.14 + (1 - Math.abs(t) * 0.6) * 0.30) * intensity;
-        ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(anchorX + t * 5, anchorY); ctx.quadraticCurveTo(ctrlX, ctrlY, spreadX, endY);
-        ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(0,0,0,' + (alpha * 0.9).toFixed(3) + ')'; ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(anchorX + t * 5 + 1.5, anchorY); ctx.quadraticCurveTo(ctrlX + 1.6, ctrlY + 0.6, spreadX + 1.8, endY);
-        ctx.lineWidth = 1.25; ctx.strokeStyle = 'rgba(255,222,202,' + (alpha * 0.85).toFixed(3) + ')'; ctx.stroke();
-      }
-      ctx.restore();
-    }
-    function drawTornOpening(ctx, tornX, vp){
-      if (tornX <= 2) return;
-      ctx.save();
-      const x0 = OX, x1 = OX + tornX, ySeal = OY + STRIP_H;
-      // 1) 卡包内腔暗影（撕开后真实向内凹陷的铝箔袋口，不再糊住上方背景）
-      const cavityTop = ySeal - 15 - Math.min(7, vp * 7);
-      const cavG = ctx.createLinearGradient(0, cavityTop, 0, ySeal + 3);
-      cavG.addColorStop(0, 'rgba(6,3,7,.92)'); cavG.addColorStop(0.55, 'rgba(18,7,13,.96)'); cavG.addColorStop(1, 'rgba(38,12,20,.92)');
-      ctx.fillStyle = cavG;
-      ctx.beginPath(); ctx.moveTo(x0 + 2, ySeal - 2); ctx.lineTo(x0 + 5, cavityTop + 6); ctx.lineTo(Math.max(x0 + 8, x1 - 4), cavityTop + 3); ctx.lineTo(x1, ySeal - 2);
-      ctx.closePath(); ctx.fill();
-
-      // 2) 撕开缝隙内露出卡背顶缘（随撕开进度缓缓上探 2~8px，增强真实开袋悬念）
-      if (tornX > 22) {
-        const cardLeft = OX + 12;
-        const cardRight = Math.min(OX + STRIP_W - 12, OX + tornX - 6);
-        if (cardRight > cardLeft + 6) {
-          const peekRise = 3 + Math.min(8, vp * 9);
-          const cardTop = ySeal - 6 - peekRise;
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(x0, ySeal - 22); ctx.lineTo(x1, ySeal - 22); ctx.lineTo(x1, ySeal);
-          for (let i = N_NODES - 1; i >= 0; i--) {
-            const px = i * REST_SEG;
-            if (px >= tornX) continue;
-            ctx.lineTo(OX + Math.min(tornX, px), ySeal - 3 + toothY[i] * 0.85);
-          }
-          ctx.lineTo(x0, ySeal - 2); ctx.closePath(); ctx.clip();
-          const cardG = ctx.createLinearGradient(cardLeft, cardTop, cardRight, cardTop + 14);
-          cardG.addColorStop(0, '#2a0913'); cardG.addColorStop(0.45, '#591426'); cardG.addColorStop(0.72, '#3a0c19'); cardG.addColorStop(1, '#1d060d');
-          ctx.fillStyle = cardG;
-          ctx.beginPath();
-          ctx.roundRect(cardLeft, cardTop, cardRight - cardLeft, 24, [5, 5, 0, 0]);
-          ctx.fill();
-          // 卡片顶边金属银反光棱线
-          const edgeG = ctx.createLinearGradient(cardLeft, cardTop, cardRight, cardTop);
-          edgeG.addColorStop(0, 'rgba(255,215,190,.42)'); edgeG.addColorStop(0.5, 'rgba(255,250,240,.92)'); edgeG.addColorStop(1, 'rgba(255,180,195,.46)');
-          ctx.strokeStyle = edgeG; ctx.lineWidth = 1.3;
-          ctx.beginPath(); ctx.moveTo(cardLeft + 3, cardTop + 0.8); ctx.lineTo(cardRight - 3, cardTop + 0.8); ctx.stroke();
-          ctx.restore();
-        }
-      }
-
-      // 3) 下沿撕裂锯齿金属铝箔断面（亮银拉丝切口 + 暗影卷边）
-      const silverG = ctx.createLinearGradient(0, ySeal - 7, 0, ySeal + 5);
-      silverG.addColorStop(0, '#ffffff'); silverG.addColorStop(0.38, '#d4dde9'); silverG.addColorStop(0.72, '#7c8899'); silverG.addColorStop(1, '#eef4fb');
-      ctx.fillStyle = silverG;
-      ctx.beginPath(); ctx.moveTo(x0, ySeal - 4);
-      for (let i = 0; i < N_NODES; i++) {
-        const px = i * REST_SEG;
-        if (px > tornX) break;
-        ctx.lineTo(OX + Math.min(tornX, px), ySeal - 4.5 + toothY[i] * 0.92);
-      }
-      ctx.lineTo(x1, ySeal + 2.5); ctx.lineTo(x0, ySeal + 2); ctx.closePath(); ctx.fill();
-
-      // 切口底缘细微投影，让锯齿铝箔切边真正“立起来”
-      ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.moveTo(x0, ySeal + 2.4); ctx.lineTo(x1, ySeal + 2.8); ctx.stroke();
-
-      // 4) 细密铝箔微纤维毛边
-      ctx.lineWidth = 0.85;
-      for (let i = 0; i < tearFibers.length; i++) {
-        const fb = tearFibers[i]; if (fb.x > tornX - 1) break;
-        ctx.strokeStyle = 'rgba(242,248,255,' + fb.bright.toFixed(2) + ')';
-        ctx.beginPath(); ctx.moveTo(OX + fb.x, ySeal - 2.5); ctx.lineTo(OX + fb.x + Math.cos(fb.ang) * fb.len, ySeal - 2.5 - Math.abs(Math.sin(fb.ang)) * fb.len - 1.4); ctx.stroke();
-      }
-      // 5) 撕裂前沿应力微光点
-      if (vp > 0.02 && vp < 0.98) {
-        const glow = ctx.createRadialGradient(x1, ySeal - 2, 0.8, x1, ySeal - 2, 18);
-        glow.addColorStop(0, 'rgba(255,253,244,.95)'); glow.addColorStop(0.35, 'rgba(255,212,140,.62)'); glow.addColorStop(1, 'rgba(210,36,68,0)');
-        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x1, ySeal - 2, 18, 0, Math.PI * 2); ctx.fill();
-      }
-      ctx.restore();
-    }
-    function drawUntornStrip(ctx, tornX, vp, vel){
-      if (tornX >= STRIP_W - 1) return;
-      const startXPos = Math.max(0, tornX), buckleSpan = 38;
-      const buckleAmp = (vp > 0.015 && vp < 0.99) ? (2.8 + Math.min(3.0, Math.abs(vel || 0) * 2.0) + vp * 1.4) : 0;
-      ctx.save();
-      const topPts = [], botPts = [];
-      for (let x = startXPos; x <= STRIP_W; x += 3) {
-        const cx = Math.min(STRIP_W, x), dist = cx - startXPos;
-        let liftY = 0;
-        if (buckleAmp > 0 && dist < buckleSpan) {
-          const u = 1 - dist / buckleSpan;
-          liftY = -Math.sin(u * Math.PI * 1.85) * buckleAmp * u * u - u * u * 3.0;
-        }
-        if (residualCrease > 0.02 && cx < STRIP_W * residualCrease * 1.15) {
-          const rFade = 1 - cx / (STRIP_W * residualCrease * 1.15);
-          liftY -= Math.sin(cx * 0.36) * 1.8 * residualCrease * rFade;
-        }
-        topPts.push({ x: OX + cx, y: OY + 1 + liftY * 0.72 });
-        botPts.push({ x: OX + cx, y: OY + STRIP_H - 1 + liftY + Math.sin(cx * 0.42) * 1.2 });
-      }
-      if (topPts[topPts.length - 1].x < OX + STRIP_W) { topPts.push({ x: OX + STRIP_W, y: OY + 1 }); botPts.push({ x: OX + STRIP_W, y: OY + STRIP_H - 1 }); }
-      ctx.beginPath(); ctx.moveTo(topPts[0].x, topPts[0].y);
-      for (let i = 1; i < topPts.length; i++) ctx.lineTo(topPts[i].x, topPts[i].y);
-      for (let i = botPts.length - 1; i >= 0; i--) ctx.lineTo(botPts[i].x, botPts[i].y);
-      if (startXPos < 3) { ctx.lineTo(OX, OY + STRIP_H - 4); ctx.lineTo(OX + 13, OY + STRIP_H - 10); ctx.lineTo(OX, OY + STRIP_H - 16); }
-      ctx.closePath();
-      const bodyG = ctx.createLinearGradient(0, OY, 0, OY + STRIP_H);
-      bodyG.addColorStop(0,'#681528'); bodyG.addColorStop(0.55,'#2b0a12'); bodyG.addColorStop(1,'#14050a');
-      ctx.fillStyle = bodyG; ctx.fill();
-      ctx.save(); ctx.clip();
-      for (let cx = Math.floor(startXPos / 5) * 5; cx < STRIP_W; cx += 5) {
-        ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(OX + cx, OY - 8, 2, 23);
-        ctx.fillStyle = 'rgba(0,0,0,.52)'; ctx.fillRect(OX + cx + 2, OY - 8, 3, 23);
-      }
-      ctx.restore();
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(242,196,120,.55)'; ctx.stroke();
-      if (startXPos < 3) {
-        ctx.beginPath(); ctx.moveTo(OX, OY + STRIP_H - 16); ctx.lineTo(OX + 13, OY + STRIP_H - 10); ctx.lineTo(OX, OY + STRIP_H - 4);
-        ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(255,232,190,.88)'; ctx.stroke();
-      }
-      ctx.restore();
-    }
-    function renderTearFrame(vp, vel){
-      tCtx.clearRect(0, 0, TC_W, TC_H);
-      const tornX = STRIP_W * vp;
-      drawPackStressWrinkles(tCtx, tornX, vp, vel);
-      drawTornOpening(tCtx, tornX, vp);
-      drawUntornStrip(tCtx, tornX, vp, vel);
-      if (flyState) {
-        tCtx.save();
-        tCtx.globalAlpha = Math.max(0, flyState.op);
-        tCtx.translate(flyState.pivotX + flyState.x, flyState.pivotY + flyState.y);
-        tCtx.rotate(flyState.rot); tCtx.scale(flyState.sc, flyState.sc);
-        tCtx.translate(-flyState.pivotX, -flyState.pivotY);
-        for (let i = 0; i < flyState.quads.length; i++) drawRibbonQuad(tCtx, flyState.quads[i], flyState.quads[i].i === 0);
-        tCtx.restore();
-      } else if (tornX > 2.5) {
-        const tearIdx = solveVerletStrip(tornX, vp, vel);
-        const quads = buildCurledRibbonMesh(tearIdx, vp);
-        for (let i = 0; i < quads.length; i++) drawRibbonQuad(tCtx, quads[i], quads[i].i === 0);
-      }
-      drawTearSparks(tCtx);
+      return Math.max(0, Math.min(1, p - resist * 0.24));
     }
     function applyTearVisual(p, vel, rawOverride){
       const clamped = Math.max(0, Math.min(1, p));
       progress = clamped;
-      if (clamped > maxTearReached) maxTearReached = clamped;
       const vp = rawOverride ? clamped : mapPhysicalProgress(clamped);
       const vBoost = Math.max(-0.5, Math.min(1.6, vel || 0));
-      const tornX = STRIP_W * vp;
-      // 真正从顶部切掉已撕开的区域（保留中腹外鼓 242px 枕形弧线轮廓，严丝合缝对齐 228px 热封口）
-      if (packBody) {
-        if (vp > 0.01) {
-          const cutX = Math.min(STRIP_W, Math.round(tornX)) + 7;
-          packBody.style.clipPath = 'polygon(4.5px ' + (STRIP_H - 2) + 'px,' + cutX + 'px ' + (STRIP_H - 2) + 'px,' + cutX + 'px 0,235px 0,235px 24px,238px 46px,240.4px 82px,241.7px 124px,242px 163px,241.7px 202px,240.4px 244px,238px 280px,235px 302px,235px 326px,7px 326px,7px 302px,4px 280px,1.6px 244px,0.3px 202px,0px 163px,0.3px 124px,1.6px 82px,4px 46px)';
-        } else {
-          packBody.style.clipPath = '';
-        }
-      }
-      if (crimpTop) crimpTop.style.clipPath = vp > 0.01 ? ('inset(0 0 0 ' + Math.max(0, Math.round(tornX) - 2) + 'px)') : '';
-      if (vp > 0.03 && vp < 0.98 && tornX - lastSparkX > 14) {
-        lastSparkX = tornX;
-        spawnTearSparks(OX + tornX, OY + STRIP_H - 2, vBoost);
-      } else if (vp <= 0.02) {
-        lastSparkX = 0;
-      }
-      tearTab.classList.toggle('hide', vp > 0.025 || !!flyState);
-      hintTrack.classList.toggle('hide', vp > 0.05 || !!flyState);
-      renderTearFrame(vp, vBoost);
-      // 撕包边缘微发光与舞台联动呼吸光晕
-      const glowVal = vp > 0.01 ? Math.min(1, vp * 1.15 + Math.abs(vBoost) * 0.14) : 0;
-      stageEl.style.setProperty('--tear-glow', glowVal.toFixed(3));
-      shell.style.setProperty('--pack-rz', (vp * 3.6 + vBoost * 2.4).toFixed(2) + 'deg');
-      shell.style.setProperty('--pack-ry', (-(vp * 6.2 + vBoost * 3.0)).toFixed(2) + 'deg');
-      shell.style.setProperty('--pack-ty', (-(vp * 3.2)).toFixed(2) + 'px');
-      shell.style.setProperty('--px-n', (vp * 0.55).toFixed(3));
-      shell.style.setProperty('--py-n', (-(vp * 0.25)).toFixed(3));
-      rippleEl.style.opacity = vp > 0.03 ? String(Math.min(0.66, vp * 0.58 + Math.abs(vBoost) * 0.18)) : '0';
-      floorShadow.style.setProperty('--sh-tx', (vp * 9).toFixed(1) + 'px');
-      floorShadow.style.setProperty('--sh-sc', (1 - vp * 0.045).toFixed(3));
+      tearTab.classList.toggle('hide', vp > 0.02);
+      hintTrack.classList.toggle('hide', vp > 0.04);
+      pack3d.setTear(vp, vBoost);
+      stageEl.style.setProperty('--tear-glow', (vp > 0.01 ? Math.min(1, vp * 1.25) : 0).toFixed(3));
+      floorShadow.style.setProperty('--sh-tx', (vp * 10).toFixed(1) + 'px');
+      floorShadow.style.setProperty('--sh-sc', (1 - vp * 0.04).toFixed(3));
       tearZone.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
     }
     applyTearVisual(0, 0, true);
-    stageEl._debugSetTear = (p, vel) => {
-      cancelTearAnims();
-      flyState = null;
-      shell.classList.add('pulling');
-      const v = Number(vel || 0);
-      // 预迭代几步让 Verlet 链呈现自然弧度
-      const clamped = Math.max(0, Math.min(1, Number(p) || 0));
-      for (let k = 0; k < 6; k++) applyTearVisual(clamped, v * 0.04, true);
-    };
+    stageEl._debugSetTear = (p, vel) => { cancelTearAnims(); applyTearVisual(Number(p) || 0, Number(vel || 0), true); };
 
     function springTearBack(){
       cancelTearAnims();
-      shell.classList.remove('pulling');
       const startP = progress;
-      residualCrease = Math.max(residualCrease, Math.min(0.55, maxTearReached * 0.88));
       FoilAudio.springBack(startP);
       if (REDUCED_MOTION()) { applyTearVisual(0, 0, true); return; }
-      // v5.7.3 欠阻尼弹性回弹：允许微负过冲传导到卡包外壳，产生真实“啪嗒”铝箔弹回微震
-      let p = startP, v = -Math.max(0.28, curVel * 0.45), prev = performance.now();
+      let p = startP, v = -Math.max(0.32, curVel * 0.48), prev = performance.now();
       function step(now){
         const dt = Math.min(0.032, (now - prev) / 1000); prev = now;
-        v += (-240 * p - 12.2 * v) * dt;
+        v += (-235 * p - 11.8 * v) * dt;
         p += v * dt;
         if (Math.abs(p) < 0.0025 && Math.abs(v) < 0.025) {
           applyTearVisual(0, 0, true);
-          shell.style.setProperty('--pack-rz', '0deg');
-          shell.style.setProperty('--pack-ry', '0deg');
-          shell.style.setProperty('--pack-ty', '0px');
+          pack3d.resetTilt();
           springRaf = 0;
           return;
         }
-        applyTearVisual(Math.max(0, p), v * 0.28, true);
-        if (p < 0) {
-          // 负过冲回震传导到卡包本体（反向微摆）
-          shell.style.setProperty('--pack-rz', (p * 18).toFixed(2) + 'deg');
-          shell.style.setProperty('--pack-ry', (-p * 24).toFixed(2) + 'deg');
-          shell.style.setProperty('--pack-ty', (Math.abs(p) * 14).toFixed(2) + 'px');
-        }
+        applyTearVisual(Math.max(0, p), v * 0.25, true);
+        if (p < 0) pack3d.setImpulse(0, -p * 1.15, p * 0.55);
         springRaf = requestAnimationFrame(step);
       }
       springRaf = requestAnimationFrame(step);
     }
-    function launchStripFlyOff(){
+
+    function launchCapFlyOff(){
       cancelTearAnims();
-      if (REDUCED_MOTION()) { flyState = { quads: [], op: 0, x: 0, y: 0, rot: 0, sc: 1, pivotX: OX + STRIP_W, pivotY: OY + 16 }; renderTearFrame(1, 0); return; }
-      const tearIdx = solveVerletStrip(STRIP_W, 1, Math.max(0.6, curVel));
-      const frozenQuads = buildCurledRibbonMesh(tearIdx, 1);
-      let minX = 9999, maxX = -9999, minY = 9999, maxY = -9999;
-      frozenQuads.forEach(f => [f.pTL, f.pTR, f.pBR, f.pBL].forEach(pt => {
-        if (pt.x < minX) minX = pt.x; if (pt.x > maxX) maxX = pt.x;
-        if (pt.y < minY) minY = pt.y; if (pt.y > maxY) maxY = pt.y;
-      }));
-      flyState = {
-        quads: frozenQuads, pivotX: (minX + maxX) * 0.5, pivotY: (minY + maxY) * 0.5,
-        x: 0, y: 0, rot: 0, sc: 1,
-        vx: 4.8 + Math.min(5.2, Math.abs(curVel) * 3.8), vy: -4.2 - Math.min(2.4, Math.abs(curVel) * 1.6),
-        vrot: 0.14 + Math.min(0.12, Math.abs(curVel) * 0.08), op: 1
-      };
-      function step(){
-        if (!flyState) return;
-        flyState.x += flyState.vx; flyState.y += flyState.vy; flyState.rot += flyState.vrot;
-        flyState.vx *= 0.925; flyState.vy = flyState.vy * 0.93 + 0.28; flyState.vrot *= 0.975;
-        flyState.sc = Math.max(0.76, flyState.sc * 0.992); flyState.op -= 0.036;
-        renderTearFrame(1, 0);
-        if (flyState.op > 0.02) flyRaf = requestAnimationFrame(step); else flyRaf = 0;
+      pack3d.burstSparks();
+      if (REDUCED_MOTION()) { pack3d.setFly(1); return; }
+      const t0 = performance.now(), dur = 360;
+      function step(now){
+        const u = Math.min(1, (now - t0) / dur);
+        pack3d.setFly(u * u * 1.15);
+        if (u < 1) flyRaf = requestAnimationFrame(step);
+        else flyRaf = 0;
       }
       flyRaf = requestAnimationFrame(step);
     }
+
     function autoFinishAndRip(){
       if (busy) return;
       if (REDUCED_MOTION() || progress >= 0.94) { completeRip(); return; }
       cancelTearAnims();
-      const startP = progress, t0 = performance.now(), dur = Math.max(90, Math.round((1 - startP) * 210));
+      const startP = progress, t0 = performance.now(), dur = Math.max(95, Math.round((1 - startP) * 200));
       function step(now){
         const u = Math.min(1, (now - t0) / dur);
         const curP = startP + (1 - startP) * (1 - Math.pow(1 - u, 2.2));
-        applyTearVisual(curP, 0.95, true);
-        if (curP > 0.04) { Haptics.tearTick(curP); FoilAudio.tearStep(curP, 0.95); }
+        applyTearVisual(curP, 1.05, true);
+        if (curP > 0.04) { Haptics.tearTick(curP); FoilAudio.tearStep(curP, 1.05); }
         if (u < 1) autoRipRaf = requestAnimationFrame(step);
         else { autoRipRaf = 0; completeRip(); }
       }
@@ -3138,11 +3363,10 @@ function mountPackStage(container, opts){
       busy = true;
       skipRequested = false;
       errEl.textContent = '';
-      shell.classList.remove('pulling');
-      applyTearVisual(1, 0.85, true);
+      applyTearVisual(1, 0.9, true);
       Haptics.tearOpen();
       FoilAudio.tearOpen();
-      launchStripFlyOff();
+      launchCapFlyOff();
       guideEl.textContent = '正在撕开卡包…';
       skipHint.style.display = 'block';
 
@@ -3151,7 +3375,7 @@ function mountPackStage(container, opts){
 
       let res;
       try {
-        const minWait = (REDUCED_MOTION() || skipRequested) ? 20 : 80; // v3.4 撕包干脆利落
+        const minWait = (REDUCED_MOTION() || skipRequested) ? 20 : 180;
         [res] = await Promise.all([opts.onRip(), sleep(minWait)]);
       } catch (e) {
         res = { ok: false, error: '网络开小差了，请稍后重试' };
@@ -3160,27 +3384,25 @@ function mountPackStage(container, opts){
       if (!res || !res.ok) {
         skipHint.style.display = 'none';
         cancelTearAnims();
-        flyState = null; maxTearReached = 0; residualCrease = 0;
-        buildFoilSegments();
+        pack3d.setFly(0);
         applyTearVisual(0, 0, true);
-        shell.classList.remove('reject'); void shell.offsetWidth; shell.classList.add('reject');
-        guideEl.textContent = opts.guideText || '向右撕开封口';
+        packWrap.classList.remove('reject'); void packWrap.offsetWidth; packWrap.classList.add('reject');
+        guideEl.textContent = opts.guideText || '按住顶部封口向右撕开';
         errEl.textContent = (res && res.error) ? res.error : '拆包失败，请重试';
         busy = false;
         return;
       }
 
-      // 抽中结果返回瞬间先优先预加载并解码第 1 张卡，后续卡错峰在入场动画后后台解码，避免抢占首帧
       const preloadFirst = (res.draws && res.draws.length) ? preloadDrawsMedia([res.draws[0]]) : Promise.resolve();
       playPackFx(fxCanvas, 'rainbow');
-      shell.classList.add('burst');
+      packWrap.classList.add('burst');
       floorShadow.style.opacity = '0';
       guideEl.style.display = 'none';
-      const burstWait = (!REDUCED_MOTION() && !skipRequested) ? sleep(90) : Promise.resolve();
-      await Promise.all([burstWait, Promise.race([preloadFirst, sleep(260)])]);
+      const burstWait = (!REDUCED_MOTION() && !skipRequested) ? sleep(140) : Promise.resolve();
+      await Promise.all([burstWait, Promise.race([preloadFirst, sleep(280)])]);
       cancelTearAnims();
-      flyState = null;
-      shell.style.display = 'none';
+      pack3d.destroy();
+      packWrap.style.display = 'none';
       floorShadow.style.display = 'none';
       skipHint.style.display = 'none';
 
@@ -3194,14 +3416,12 @@ function mountPackStage(container, opts){
       if (busy) return;
       cancelTearAnims(); Haptics.resetTear(); FoilAudio.unlock(); FoilAudio.resetTear();
       dragging = true; startX = getX(e); lastX = startX; lastT = performance.now(); curVel = 0;
-      shell.classList.remove('tilting'); shell.classList.add('pulling');
-      shell.style.setProperty('--pack-rx', '0deg');
     };
     const onMove = e => {
       if (!dragging || busy) return;
       const x = getX(e), now = performance.now(), dt = Math.max(8, now - lastT);
       curVel = (x - lastX) / dt; lastX = x; lastT = now;
-      const span = Math.max(125, (shell.clientWidth || 228) * 0.78);
+      const span = Math.max(145, (packWrap.clientWidth || 310) * 0.62);
       applyTearVisual((x - startX) / span, curVel);
       if (progress > 0.04) { Haptics.tearTick(progress); FoilAudio.tearStep(progress, curVel); }
       if (progress >= 0.94) { dragging = false; completeRip(); }
@@ -3209,7 +3429,7 @@ function mountPackStage(container, opts){
     const onEnd = () => {
       if (!dragging || busy) return;
       dragging = false;
-      if (progress >= 0.5) autoFinishAndRip(); else springTearBack();
+      if (progress >= 0.52) autoFinishAndRip(); else springTearBack();
     };
     tearZone.addEventListener('touchstart', onStart, { passive: true });
     tearZone.addEventListener('touchmove', e => { if (dragging) e.preventDefault(); onMove(e); }, { passive: false });
@@ -3224,55 +3444,48 @@ function mountPackStage(container, opts){
     tearZone.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') onEnd(); });
     tearZone.addEventListener('pointercancel', e => { if (e.pointerType !== 'touch') onEnd(); });
     tearZone.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); completeRip(); } };
-    // v5.7.4 轻触/晃动卡包中腹时的 3D 鼓包弧面倾斜与反光滑动（摇包验货手感）
-    if (packBody && !REDUCED_MOTION()) {
-      let bodyTilting = false, tiltRect = null;
-      const applyBodyTilt = (clientX, clientY) => {
+
+    // 轻触或划过 3D 鼓包中腹：真实三轴旋转摇包验货 + 流动铝箔高光与褶皱
+    if (tiltZone && !REDUCED_MOTION()) {
+      let tilting = false, tiltRect = null;
+      const applyTilt = (clientX, clientY) => {
         if (dragging || busy || progress > 0.02) return;
-        const r = tiltRect || (tiltRect = packBody.getBoundingClientRect());
+        const r = tiltRect || (tiltRect = tiltZone.getBoundingClientRect());
         const nx = Math.max(-1, Math.min(1, ((clientX - r.left) / Math.max(1, r.width)) * 2 - 1));
         const ny = Math.max(-1, Math.min(1, ((clientY - r.top) / Math.max(1, r.height)) * 2 - 1));
-        shell.style.setProperty('--pack-rx', (-ny * 12).toFixed(2) + 'deg');
-        shell.style.setProperty('--pack-ry', (nx * 15).toFixed(2) + 'deg');
-        shell.style.setProperty('--px-n', nx.toFixed(3));
-        shell.style.setProperty('--py-n', ny.toFixed(3));
-        floorShadow.style.setProperty('--sh-tx', (-nx * 10).toFixed(1) + 'px');
+        pack3d.setTilt(nx, ny);
+        floorShadow.style.setProperty('--sh-tx', (-nx * 14).toFixed(1) + 'px');
       };
-      const resetBodyTilt = () => {
-        bodyTilting = false; tiltRect = null;
-        shell.classList.remove('tilting');
+      const endTilt = () => {
+        tilting = false; tiltRect = null;
         if (dragging || busy || progress > 0.02) return;
-        shell.style.setProperty('--pack-rx', '0deg');
-        shell.style.setProperty('--pack-ry', '0deg');
-        shell.style.setProperty('--px-n', '0');
-        shell.style.setProperty('--py-n', '0');
+        pack3d.resetTilt();
         floorShadow.style.setProperty('--sh-tx', '0px');
       };
-      packBody.addEventListener('pointerdown', e => {
+      tiltZone.addEventListener('pointerdown', e => {
         if (dragging || busy || e.pointerType === 'touch') return;
-        bodyTilting = true; tiltRect = packBody.getBoundingClientRect();
-        shell.classList.add('tilting'); FoilAudio.unlock(); FoilAudio.crinkle();
-        applyBodyTilt(e.clientX, e.clientY);
+        tilting = true; tiltRect = tiltZone.getBoundingClientRect();
+        FoilAudio.unlock(); FoilAudio.crinkle();
+        applyTilt(e.clientX, e.clientY);
       });
-      packBody.addEventListener('pointermove', e => {
-        if (e.pointerType === 'touch' || dragging || busy) return;
-        applyBodyTilt(e.clientX, e.clientY);
-      });
-      packBody.addEventListener('pointerup', resetBodyTilt);
-      packBody.addEventListener('pointerleave', resetBodyTilt);
-      packBody.addEventListener('touchstart', e => {
+      tiltZone.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && !dragging && !busy) applyTilt(e.clientX, e.clientY); });
+      tiltZone.addEventListener('pointerup', endTilt);
+      tiltZone.addEventListener('pointerleave', endTilt);
+      tiltZone.addEventListener('touchstart', e => {
         if (dragging || busy || !e.touches || !e.touches[0]) return;
-        bodyTilting = true; tiltRect = packBody.getBoundingClientRect();
-        shell.classList.add('tilting'); FoilAudio.unlock(); FoilAudio.crinkle();
-        applyBodyTilt(e.touches[0].clientX, e.touches[0].clientY);
+        tilting = true; tiltRect = tiltZone.getBoundingClientRect();
+        FoilAudio.unlock(); FoilAudio.crinkle();
+        applyTilt(e.touches[0].clientX, e.touches[0].clientY);
       }, { passive: true });
-      packBody.addEventListener('touchmove', e => {
-        if (!bodyTilting || dragging || busy || !e.touches || !e.touches[0]) return;
-        applyBodyTilt(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      packBody.addEventListener('touchend', resetBodyTilt, { passive: true });
-      packBody.addEventListener('touchcancel', resetBodyTilt, { passive: true });
+      tiltZone.addEventListener('touchmove', e => {
+        if (!tilting || dragging || busy || !e.touches || !e.touches[0]) return;
+        if (e.cancelable) e.preventDefault();
+        applyTilt(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+      tiltZone.addEventListener('touchend', endTilt, { passive: true });
+      tiltZone.addEventListener('touchcancel', endTilt, { passive: true });
     }
+
     if (REDUCED_MOTION()) {
       tearZone.onclick = () => completeRip();
       guideEl.textContent = '点击顶部封口拆开卡包';
@@ -8789,7 +9002,7 @@ if (qs.has('demo')) {
   let demoKind = qs.get('demo') === 'ref' ? 'ref' : 'baji';
   function renderDemo(){
     app.innerHTML =
-      '<h1>撕包手感预览 · v5.7.5</h1>' +
+      '<h1>撕包手感预览 · v5.8.0</h1>' +
       '<div class="store">纯前端演示 · 不消耗次数 · 不写数据库</div>' +
       '<div style="display:flex;gap:8px;margin-bottom:8px">' +
         '<button class="refBtn' + (demoKind==='baji'?'':' outline') + '" id="dmBaji" style="flex:1">吧唧卡包（隐藏+普通）</button>' +
@@ -8852,5 +9065,5 @@ else if (npcFromUrl && storeOf(npcFromUrl)) {
 else if (qs.get('admin')) homeView('stats');
 else homeView('npc');
 </script>
-<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.7.5</div></body>
+<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.8.0</div></body>
 </html>
