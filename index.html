@@ -6,8 +6,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-/* v5.7.4 cache-bust: force fresh URL once per version, preserve all params/hash */
-(function(){try{var V='574';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
+/* v5.7.5 cache-bust: force fresh URL once per version, preserve all params/hash */
+(function(){try{var V='575';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>吧唧抽奖 · 秘密逃联盟</title>
@@ -210,105 +210,128 @@
   .godBanner.show { animation:godPop .95s cubic-bezier(.18,1.25,.32,1) forwards; }
   .skipHint { position:absolute; right:12px; bottom:8px; z-index:26; font-size:11px; color:rgba(255,220,225,.55); letter-spacing:1px; pointer-events:none; }
 
-  .packFloorShadow { position:relative; z-index:2; width:212px; height:28px; margin-top:-4px; border-radius:50%; background:radial-gradient(ellipse at center,rgba(0,0,0,.92) 0%,rgba(12,3,6,.62) 44%,rgba(0,0,0,.18) 68%,transparent 82%); filter:blur(7px); transform:translate3d(var(--sh-tx,0px),0,0) scale(var(--sh-sc,1)); transition:transform .16s ease-out, opacity .3s ease; pointer-events:none; }
-  /* v5.7.4 充气枕式立体鼓包盲袋：三轴 3D 倾斜 + 鼓肚立体阴影 + 轻触摇包 */
-  .packShell { position:relative; z-index:4; width:228px; height:326px; user-select:none; transform-style:preserve-3d; transform:rotateX(var(--pack-rx,0deg)) rotateY(var(--pack-ry,0deg)) rotateZ(var(--pack-rz,0deg)) translateY(var(--pack-ty,0px)); transition:transform .38s cubic-bezier(.22,1.2,.36,1), opacity .32s ease; will-change:transform; filter:drop-shadow(0 20px 24px rgba(0,0,0,.82)) drop-shadow(0 0 calc(6px + var(--tear-glow,0) * 20px) rgba(255,150,120,calc(.14 + var(--tear-glow,0) * .48))); }
+  .packFloorShadow { position:relative; z-index:2; width:218px; height:30px; margin-top:-6px; border-radius:50%; background:radial-gradient(ellipse at center,rgba(0,0,0,.95) 0%,rgba(10,2,5,.68) 42%,rgba(0,0,0,.16) 68%,transparent 84%); filter:blur(7px); transform:translate3d(var(--sh-tx,0px),0,0) scale(var(--sh-sc,1)); transition:transform .16s ease-out, opacity .3s ease; pointer-events:none; }
+  /* v5.7.5 Dribbble 级充气枕式盲袋：冷亮扁平热封压边 + 外鼓饱满中腹 + 陡峭明暗交界线 + 脆利垂直柱面高光脊 */
+  .packShell { position:relative; z-index:4; width:228px; height:326px; user-select:none; transform-style:preserve-3d; transform:rotateX(var(--pack-rx,0deg)) rotateY(var(--pack-ry,0deg)) rotateZ(var(--pack-rz,0deg)) translateY(var(--pack-ty,0px)); transition:transform .38s cubic-bezier(.22,1.2,.36,1), opacity .32s ease; will-change:transform; filter:drop-shadow(0 22px 26px rgba(0,0,0,.86)) drop-shadow(0 0 calc(6px + var(--tear-glow,0) * 20px) rgba(255,154,122,calc(.14 + var(--tear-glow,0) * .50))); }
   .packShell.pulling, .packShell.tilting { transition:none; }
   .packShell.burst { transform:scale(1.06) translateY(24px); opacity:0; pointer-events:none; }
   .packShell.reject { animation:packReject .42s cubic-bezier(.22,1.2,.36,1); }
-  /* 左右侧弧鼓包轮廓厚度（v5.7.4b：上下热封收窄 228px，中腹沿真实弧线左右各外鼓 6px 达 240px 充气枕形外轮廓） */
-  .packBody { position:relative; width:240px; margin-left:-6px; height:100%; border-radius:0; overflow:hidden; touch-action:pan-y;
-    clip-path:polygon(6px 0, 234px 0, 234px 24px, 236.5px 46px, 238.6px 82px, 239.7px 124px, 240px 163px, 239.7px 202px, 238.6px 244px, 236.5px 280px, 234px 302px, 234px 326px, 6px 326px, 6px 302px, 3.5px 280px, 1.4px 244px, 0.3px 202px, 0px 163px, 0.3px 124px, 1.4px 82px, 3.5px 46px, 6px 24px);
+  /* 上下热封收窄 228px，中腹沿真实弧线左右各外鼓 7px（总宽 242px），立体充气枕形轮廓 */
+  .packBody { position:relative; width:242px; margin-left:-7px; height:100%; border-radius:0; overflow:hidden; touch-action:pan-y;
+    clip-path:polygon(7px 0, 235px 0, 235px 24px, 238px 46px, 240.4px 82px, 241.7px 124px, 242px 163px, 241.7px 202px, 240.4px 244px, 238px 280px, 235px 302px, 235px 326px, 7px 326px, 7px 302px, 4px 280px, 1.6px 244px, 0.3px 202px, 0px 163px, 0.3px 124px, 1.6px 82px, 4px 46px, 7px 24px);
     background:
-      radial-gradient(ellipse 68% 58% at calc(46% + var(--px-n,0) * 14%) calc(48% + var(--py-n,0) * 10%), #9a1a36 0%, #680f24 34%, #330813 68%, #0e0407 100%);
+      radial-gradient(ellipse 64% 52% at calc(48% + var(--px-n,0) * 14%) calc(45% + var(--py-n,0) * 10%), #8c132d 0%, #560a1c 38%, #26050e 72%, #0a0306 100%);
     box-shadow:
-      inset 18px 0 22px -4px rgba(0,0,0,.9),
-      inset -18px 0 22px -4px rgba(0,0,0,.92),
-      inset 5px 0 6px rgba(255,216,222,.28),
-      inset -5px 0 6px rgba(255,200,208,.22),
-      inset 0 2px 3px rgba(255,232,226,.46),
-      inset 0 -2px 4px rgba(0,0,0,.78);
+      inset 22px 0 24px -6px rgba(0,0,0,.95),
+      inset -22px 0 24px -6px rgba(0,0,0,.96),
+      inset 3px 0 3px rgba(235,240,248,.34),
+      inset -3px 0 3px rgba(220,228,240,.28),
+      inset 0 2px 3px rgba(255,238,232,.48),
+      inset 0 -2px 4px rgba(0,0,0,.84);
   }
-  /* 充气枕面曲面柱面明暗 + 菲涅尔边缘反光（中腹饱满隆起，左右急速收弧入暗） */
+  /* 核心体积着色：陡峭左右圆柱明暗交界 + 脆利垂直柱面高光脊 + 菲涅尔冷银卷边反光 + 上下压合凹槽台阶 */
   .packBody::before { content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
     background:
       linear-gradient(90deg,
-        rgba(3,1,4,.84) 0%,
-        rgba(255,220,226,.22) 4.5%,
-        rgba(12,3,7,.52) 11%,
-        rgba(255,155,170,.08) 22%,
-        rgba(255,244,236,.34) 35%,
-        rgba(255,175,185,.12) 46%,
-        rgba(18,4,9,.16) 62%,
-        rgba(255,218,200,.20) 76%,
-        rgba(8,2,5,.62) 89%,
-        rgba(255,215,222,.20) 95.5%,
-        rgba(3,1,4,.86) 100%),
+        rgba(2,1,4,.92) 0%,
+        rgba(232,238,248,.32) 2.8%,
+        rgba(6,2,5,.82) 7.5%,
+        rgba(18,4,9,.46) 13%,
+        rgba(255,148,162,.10) 19%,
+        rgba(255,244,238,.36) 24.5%,
+        rgba(255,252,248,.48) 26.8%,
+        rgba(255,190,192,.14) 31%,
+        transparent 40%,
+        transparent 68%,
+        rgba(255,214,204,.16) 76%,
+        rgba(255,242,236,.30) 80.5%,
+        rgba(8,2,6,.58) 87.5%,
+        rgba(4,1,4,.88) 93%,
+        rgba(225,232,244,.30) 97.2%,
+        rgba(2,1,4,.94) 100%),
       linear-gradient(180deg,
-        rgba(0,0,0,.55) 0%,
-        rgba(0,0,0,.22) 8%,
-        rgba(255,226,220,.26) 12.5%,
+        rgba(0,0,0,.78) 0%,
+        rgba(0,0,0,.76) 7.4%,
+        rgba(255,236,228,.46) 9.2%,
+        rgba(255,210,202,.12) 12.2%,
         transparent 20%,
-        transparent 78%,
-        rgba(255,210,195,.18) 86.5%,
-        rgba(0,0,0,.46) 92%,
-        rgba(0,0,0,.72) 100%),
-      repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px);
+        transparent 79%,
+        rgba(255,212,200,.14) 87%,
+        rgba(255,234,224,.38) 90.4%,
+        rgba(0,0,0,.84) 92.6%,
+        rgba(0,0,0,.88) 100%),
+      repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 1px,transparent 1px 4px);
   }
-  /* 随倾角流动的全息金属弧面扫光 */
+  /* 随倾角流动的全息金属弧面扫光（克制饱和，保留深红丝绒黑高级感） */
   .packBody::after { content:""; position:absolute; inset:-22%; z-index:3; pointer-events:none;
-    background:linear-gradient(112deg,transparent 24%,rgba(255,255,255,.08) 36%,rgba(255,105,135,.22) 43%,rgba(255,234,185,.34) 49%,rgba(96,226,255,.20) 55%,transparent 66%);
+    background:linear-gradient(112deg,transparent 28%,rgba(255,255,255,.06) 38%,rgba(255,105,135,.18) 44%,rgba(255,234,185,.26) 49%,rgba(110,224,255,.16) 54%,transparent 64%);
     background-size:220% 220%;
     transform:translate3d(calc(var(--px-n,0) * 18%),calc(var(--py-n,0) * 10%),0);
-    animation:holoSweep 3.8s ease-in-out infinite; mix-blend-mode:screen;
+    animation:holoSweep 4.2s ease-in-out infinite; mix-blend-mode:screen;
   }
-  /* 枕式充气袋上下热封过渡鼓胀折痕 + 四角 45° 自然挤皱高光暗纹 */
-  .packPillowCreases { position:absolute; inset:22px 0; z-index:3; pointer-events:none;
+  /* 四角锐利细碎热封张力挤皱 + 上下压合深暗沟槽（紧贴热封颈部，不发虚不脏中腹） */
+  .packPillowCreases { position:absolute; inset:24px 0; z-index:3; pointer-events:none;
     background:
-      /* 顶部膨起过渡暗槽 + 亮嵴 */
-      linear-gradient(180deg, rgba(0,0,0,.64) 0%, rgba(255,228,218,.28) 4.5%, rgba(0,0,0,.18) 8.5%, transparent 15%, transparent 85%, rgba(0,0,0,.22) 91.5%, rgba(255,218,204,.24) 95.5%, rgba(0,0,0,.68) 100%),
-      /* 左上角充气放射褶皱 */
-      conic-gradient(from 122deg at 0% 0%, transparent 0deg, rgba(255,232,226,.22) 8deg, rgba(0,0,0,.42) 15deg, rgba(255,224,216,.16) 23deg, rgba(0,0,0,.32) 30deg, transparent 42deg),
-      /* 右上角充气放射褶皱 */
-      conic-gradient(from 196deg at 100% 0%, transparent 0deg, rgba(0,0,0,.34) 10deg, rgba(255,232,226,.20) 18deg, rgba(0,0,0,.42) 26deg, rgba(255,224,216,.15) 34deg, transparent 44deg),
-      /* 左下角充气放射褶皱 */
-      conic-gradient(from 22deg at 0% 100%, transparent 0deg, rgba(255,226,216,.18) 9deg, rgba(0,0,0,.38) 17deg, rgba(255,220,210,.14) 26deg, transparent 38deg),
-      /* 右下角充气放射褶皱 */
-      conic-gradient(from 298deg at 100% 100%, transparent 0deg, rgba(0,0,0,.36) 10deg, rgba(255,226,216,.18) 19deg, rgba(0,0,0,.40) 28deg, transparent 40deg);
-    mask-image:radial-gradient(ellipse 98% 96% at 50% 50%, rgba(0,0,0,.22) 44%, #000 84%);
-    -webkit-mask-image:radial-gradient(ellipse 98% 96% at 50% 50%, rgba(0,0,0,.22) 44%, #000 84%);
+      /* 顶部与底部热封交界深凹线 + 鼓肚起坡亮嵴 */
+      linear-gradient(180deg,
+        rgba(0,0,0,.88) 0%,
+        rgba(0,0,0,.46) 1.8%,
+        rgba(255,240,232,.42) 3.4%,
+        rgba(0,0,0,.22) 6.2%,
+        transparent 11.5%,
+        transparent 88.5%,
+        rgba(0,0,0,.28) 93.8%,
+        rgba(255,234,224,.36) 96.6%,
+        rgba(0,0,0,.55) 98.4%,
+        rgba(0,0,0,.92) 100%),
+      /* 左上角锐利斜向铝箔小褶皱 */
+      conic-gradient(from 118deg at 3% 0%, transparent 0deg, rgba(255,242,236,.34) 4deg, rgba(0,0,0,.62) 8deg, rgba(255,236,228,.24) 13deg, rgba(0,0,0,.50) 18deg, rgba(255,228,220,.16) 23deg, transparent 30deg),
+      /* 右上角锐利斜向铝箔小褶皱 */
+      conic-gradient(from 212deg at 97% 0%, transparent 0deg, rgba(0,0,0,.52) 6deg, rgba(255,242,236,.32) 11deg, rgba(0,0,0,.60) 16deg, rgba(255,232,224,.22) 21deg, transparent 28deg),
+      /* 左下角锐利斜向铝箔小褶皱 */
+      conic-gradient(from 32deg at 3% 100%, transparent 0deg, rgba(255,238,230,.28) 5deg, rgba(0,0,0,.56) 10deg, rgba(255,228,220,.20) 16deg, rgba(0,0,0,.44) 21deg, transparent 28deg),
+      /* 右下角锐利斜向铝箔小褶皱 */
+      conic-gradient(from 300deg at 97% 100%, transparent 0deg, rgba(0,0,0,.54) 6deg, rgba(255,238,230,.28) 12deg, rgba(0,0,0,.58) 18deg, rgba(255,226,218,.18) 23deg, transparent 30deg);
+    mask-image:radial-gradient(ellipse 92% 90% at 50% 50%, rgba(0,0,0,0) 56%, rgba(0,0,0,.78) 82%, #000 100%);
+    -webkit-mask-image:radial-gradient(ellipse 92% 90% at 50% 50%, rgba(0,0,0,0) 56%, rgba(0,0,0,.78) 82%, #000 100%);
   }
-  /* 覆盖在印刷图案之上的鼓包曲面高光膜（让 LOGO 与字标真实贴合鼓面，随倾斜反光） */
+  /* 叠印在图案上方的鼓包曲面高光与暗收边（中上区柔和穹顶高光 + 边缘自然压暗，让油墨真正贴在鼓包弧面上） */
   .packDomeSpec { position:absolute; inset:24px 0; z-index:6; pointer-events:none;
     background:
-      radial-gradient(ellipse 46% 64% at calc(36% + var(--px-n,0) * 26%) calc(42% + var(--py-n,0) * 18%),
-        rgba(255,250,242,.34) 0%,
-        rgba(255,232,216,.14) 36%,
+      radial-gradient(ellipse 42% 48% at calc(34% + var(--px-n,0) * 24%) calc(34% + var(--py-n,0) * 16%),
+        rgba(255,252,246,.32) 0%,
+        rgba(255,234,220,.10) 40%,
         transparent 72%),
-      radial-gradient(ellipse 30% 48% at calc(74% + var(--px-n,0) * 18%) calc(62% + var(--py-n,0) * 14%),
-        rgba(255,196,210,.14) 0%,
-        transparent 70%),
-      linear-gradient(90deg, rgba(0,0,0,.52) 0%, transparent 14%, transparent 86%, rgba(0,0,0,.56) 100%);
+      linear-gradient(90deg, rgba(0,0,0,.64) 0%, rgba(0,0,0,.18) 9%, transparent 18%, transparent 82%, rgba(0,0,0,.20) 91%, rgba(0,0,0,.68) 100%);
     mix-blend-mode:soft-light;
-    opacity:.95;
+    opacity:.96;
   }
+  /* 脆利垂直柱面高光脊（随 3D 摇包角度左右在鼓包曲面上滑动） */
   .packDomeGlint { position:absolute; inset:24px 0; z-index:6; pointer-events:none;
     background:
-      linear-gradient(104deg,
-        transparent calc(22% + var(--px-n,0) * 16%),
-        rgba(255,248,240,.14) calc(31% + var(--px-n,0) * 16%),
-        rgba(255,252,248,.34) calc(35% + var(--px-n,0) * 16%),
-        rgba(255,220,205,.12) calc(39% + var(--px-n,0) * 16%),
-        transparent calc(49% + var(--px-n,0) * 16%));
+      linear-gradient(94deg,
+        transparent calc(19% + var(--px-n,0) * 18%),
+        rgba(255,244,238,.12) calc(23.5% + var(--px-n,0) * 18%),
+        rgba(255,253,249,.42) calc(26% + var(--px-n,0) * 18%),
+        rgba(255,228,218,.12) calc(28.8% + var(--px-n,0) * 18%),
+        transparent calc(33% + var(--px-n,0) * 18%),
+        transparent calc(75% + var(--px-n,0) * 12%),
+        rgba(255,242,236,.20) calc(79.5% + var(--px-n,0) * 12%),
+        transparent calc(84% + var(--px-n,0) * 12%));
     mix-blend-mode:screen;
-    opacity:.72;
+    opacity:.82;
   }
   .packRipple { position:absolute; top:38px; left:0; right:0; height:64px; z-index:5; pointer-events:none; opacity:0; background:repeating-linear-gradient(108deg,transparent 0 10px,rgba(255,230,235,.22) 12px 15px,rgba(0,0,0,.36) 16px 21px,transparent 22px 30px); mix-blend-mode:overlay; transform-origin:left top; will-change:transform,opacity; }
-  /* 上下热封压扁薄边（收窄至 228px，与下方外鼓至 240px 的饱满鼓肚形成清晰一扁一鼓体积反差） */
-  .packCrimpTop, .packCrimpBot { position:absolute; left:6px; right:6px; height:24px; z-index:7; background:repeating-linear-gradient(90deg,rgba(255,236,232,.22) 0 1.5px,rgba(0,0,0,.64) 1.5px 4.5px), linear-gradient(180deg,#3a0d18 0%,#1a060c 68%,#0f0407 100%); box-shadow:0 2px 5px rgba(0,0,0,.72), inset 0 -1px 0 rgba(255,210,196,.42); }
+  /* 上下热封压扁薄边（借鉴 SAGA / TCG Foil：冷银金属压齿铝箔感，与下方深红鼓肚形成强烈“一扁亮 vs 一鼓润”材质反差） */
+  .packCrimpTop, .packCrimpBot { position:absolute; left:7px; right:7px; height:24px; z-index:7;
+    background:
+      repeating-linear-gradient(90deg,rgba(255,248,244,.34) 0 1.4px,rgba(12,6,10,.72) 1.4px 4px),
+      linear-gradient(180deg,#5b3a44 0%,#2d141c 48%,#14080c 100%);
+    box-shadow:0 3px 6px rgba(0,0,0,.85), inset 0 -1.5px 0 rgba(255,234,224,.56), inset 0 1px 0 rgba(255,248,244,.34);
+  }
   .packCrimpTop { top:0; clip-path:polygon(0 0,3% 26%,6% 0,9% 26%,12% 0,15% 26%,18% 0,21% 26%,24% 0,27% 26%,30% 0,33% 26%,36% 0,39% 26%,42% 0,45% 26%,48% 0,51% 26%,54% 0,57% 26%,60% 0,63% 26%,66% 0,69% 26%,72% 0,75% 26%,78% 0,81% 26%,84% 0,87% 26%,90% 0,93% 26%,96% 0,100% 22%,100% 100%,0 100%); }
-  .packCrimpBot { bottom:0; box-shadow:0 -2px 6px rgba(0,0,0,.76), inset 0 1px 0 rgba(255,205,192,.36); clip-path:polygon(0 0,100% 0,100% 78%,96% 100%,93% 74%,90% 100%,87% 74%,84% 100%,81% 74%,78% 100%,75% 74%,72% 100%,69% 74%,66% 100%,63% 74%,60% 100%,57% 74%,54% 100%,51% 74%,48% 100%,45% 74%,42% 100%,39% 74%,36% 100%,33% 74%,30% 100%,27% 74%,24% 100%,21% 74%,18% 100%,15% 74%,12% 100%,9% 74%,6% 100%,3% 74%,0 100%); }
-  .packArt { position:relative; z-index:4; height:100%; padding:52px 18px 34px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; pointer-events:none; }
+  .packCrimpBot { bottom:0; box-shadow:0 -3px 7px rgba(0,0,0,.88), inset 0 1.5px 0 rgba(255,228,218,.48), inset 0 -1px 0 rgba(255,240,236,.24); clip-path:polygon(0 0,100% 0,100% 78%,96% 100%,93% 74%,90% 100%,87% 74%,84% 100%,81% 74%,78% 100%,75% 74%,72% 100%,69% 74%,66% 100%,63% 74%,60% 100%,57% 74%,54% 100%,51% 74%,48% 100%,45% 74%,42% 100%,39% 74%,36% 100%,33% 74%,30% 100%,27% 74%,24% 100%,21% 74%,18% 100%,15% 74%,12% 100%,9% 74%,6% 100%,3% 74%,0 100%); }
+  .packArt { position:relative; z-index:4; height:100%; padding:52px 22px 34px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; pointer-events:none; }
   .packHead { display:flex; flex-direction:column; align-items:center; }
   .packLogoNum { font-size:20px; font-weight:900; letter-spacing:4px; line-height:1; background:linear-gradient(180deg,#fff7f3 0%,#ffb0ba 46%,#cf1a38 100%); -webkit-background-clip:text; color:transparent; filter:drop-shadow(0 2px 8px rgba(255,48,70,.52)); padding-left:4px; }
   .packSub { font-size:8.5px; letter-spacing:2.4px; color:#f4bac2; font-weight:800; opacity:.88; margin-top:3px; white-space:nowrap; }
@@ -2677,11 +2700,11 @@ function mountPackStage(container, opts){
       const vp = rawOverride ? clamped : mapPhysicalProgress(clamped);
       const vBoost = Math.max(-0.5, Math.min(1.6, vel || 0));
       const tornX = STRIP_W * vp;
-      // 真正从顶部切掉已撕开的区域（保留中腹外鼓 240px 枕形弧线轮廓，严丝合缝对齐 228px 热封口）
+      // 真正从顶部切掉已撕开的区域（保留中腹外鼓 242px 枕形弧线轮廓，严丝合缝对齐 228px 热封口）
       if (packBody) {
         if (vp > 0.01) {
-          const cutX = Math.min(STRIP_W, Math.round(tornX)) + 6;
-          packBody.style.clipPath = 'polygon(4px ' + (STRIP_H - 2) + 'px,' + cutX + 'px ' + (STRIP_H - 2) + 'px,' + cutX + 'px 0,234px 0,234px 24px,236.5px 46px,238.6px 82px,239.7px 124px,240px 163px,239.7px 202px,238.6px 244px,236.5px 280px,234px 302px,234px 326px,6px 326px,6px 302px,3.5px 280px,1.4px 244px,0.3px 202px,0px 163px,0.3px 124px,1.4px 82px,3.5px 46px)';
+          const cutX = Math.min(STRIP_W, Math.round(tornX)) + 7;
+          packBody.style.clipPath = 'polygon(4.5px ' + (STRIP_H - 2) + 'px,' + cutX + 'px ' + (STRIP_H - 2) + 'px,' + cutX + 'px 0,235px 0,235px 24px,238px 46px,240.4px 82px,241.7px 124px,242px 163px,241.7px 202px,240.4px 244px,238px 280px,235px 302px,235px 326px,7px 326px,7px 302px,4px 280px,1.6px 244px,0.3px 202px,0px 163px,0.3px 124px,1.6px 82px,4px 46px)';
         } else {
           packBody.style.clipPath = '';
         }
@@ -8766,7 +8789,7 @@ if (qs.has('demo')) {
   let demoKind = qs.get('demo') === 'ref' ? 'ref' : 'baji';
   function renderDemo(){
     app.innerHTML =
-      '<h1>撕包手感预览 · v5.7.4</h1>' +
+      '<h1>撕包手感预览 · v5.7.5</h1>' +
       '<div class="store">纯前端演示 · 不消耗次数 · 不写数据库</div>' +
       '<div style="display:flex;gap:8px;margin-bottom:8px">' +
         '<button class="refBtn' + (demoKind==='baji'?'':' outline') + '" id="dmBaji" style="flex:1">吧唧卡包（隐藏+普通）</button>' +
@@ -8829,5 +8852,5 @@ else if (npcFromUrl && storeOf(npcFromUrl)) {
 else if (qs.get('admin')) homeView('stats');
 else homeView('npc');
 </script>
-<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.7.4</div></body>
+<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.7.5</div></body>
 </html>
