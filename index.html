@@ -212,22 +212,20 @@
 
   .packFloorShadow { position:relative; z-index:2; width:212px; height:28px; margin-top:-4px; border-radius:50%; background:radial-gradient(ellipse at center,rgba(0,0,0,.92) 0%,rgba(12,3,6,.62) 44%,rgba(0,0,0,.18) 68%,transparent 82%); filter:blur(7px); transform:translate3d(var(--sh-tx,0px),0,0) scale(var(--sh-sc,1)); transition:transform .16s ease-out, opacity .3s ease; pointer-events:none; }
   /* v5.7.4 充气枕式立体鼓包盲袋：三轴 3D 倾斜 + 鼓肚立体阴影 + 轻触摇包 */
-  .packShell { position:relative; z-index:4; width:228px; height:326px; user-select:none; transform-style:preserve-3d; transform:rotateX(var(--pack-rx,0deg)) rotateY(var(--pack-ry,0deg)) rotateZ(var(--pack-rz,0deg)) translateY(var(--pack-ty,0px)); transition:transform .38s cubic-bezier(.22,1.2,.36,1), opacity .32s ease; will-change:transform; filter:drop-shadow(0 20px 26px rgba(0,0,0,.78)); }
+  .packShell { position:relative; z-index:4; width:228px; height:326px; user-select:none; transform-style:preserve-3d; transform:rotateX(var(--pack-rx,0deg)) rotateY(var(--pack-ry,0deg)) rotateZ(var(--pack-rz,0deg)) translateY(var(--pack-ty,0px)); transition:transform .38s cubic-bezier(.22,1.2,.36,1), opacity .32s ease; will-change:transform; filter:drop-shadow(0 20px 24px rgba(0,0,0,.82)) drop-shadow(0 0 calc(6px + var(--tear-glow,0) * 20px) rgba(255,150,120,calc(.14 + var(--tear-glow,0) * .48))); }
   .packShell.pulling, .packShell.tilting { transition:none; }
   .packShell.burst { transform:scale(1.06) translateY(24px); opacity:0; pointer-events:none; }
   .packShell.reject { animation:packReject .42s cubic-bezier(.22,1.2,.36,1); }
-  /* 左右侧弧鼓包轮廓厚度（中腹微微外膨，两头热封收扁） */
-  .packBody { position:relative; width:100%; height:100%; border-radius:10px / 22px; overflow:hidden; touch-action:pan-y;
+  /* 左右侧弧鼓包轮廓厚度（v5.7.4b：上下热封收窄 228px，中腹沿真实弧线左右各外鼓 6px 达 240px 充气枕形外轮廓） */
+  .packBody { position:relative; width:240px; margin-left:-6px; height:100%; border-radius:0; overflow:hidden; touch-action:pan-y;
+    clip-path:polygon(6px 0, 234px 0, 234px 24px, 236.5px 46px, 238.6px 82px, 239.7px 124px, 240px 163px, 239.7px 202px, 238.6px 244px, 236.5px 280px, 234px 302px, 234px 326px, 6px 326px, 6px 302px, 3.5px 280px, 1.4px 244px, 0.3px 202px, 0px 163px, 0.3px 124px, 1.4px 82px, 3.5px 46px, 6px 24px);
     background:
-      radial-gradient(ellipse 68% 58% at calc(46% + var(--px-n,0) * 14%) calc(48% + var(--py-n,0) * 10%), #921833 0%, #630e22 34%, #330813 68%, #100408 100%);
-    border:1px solid rgba(255,172,162,calc(.42 + var(--tear-glow,0) * .45));
+      radial-gradient(ellipse 68% 58% at calc(46% + var(--px-n,0) * 14%) calc(48% + var(--py-n,0) * 10%), #9a1a36 0%, #680f24 34%, #330813 68%, #0e0407 100%);
     box-shadow:
-      0 22px 34px rgba(0,0,0,.76),
-      0 0 calc(12px + var(--tear-glow,0) * 32px) rgba(255,148,116,calc(.10 + var(--tear-glow,0) * .48)),
-      inset 14px 0 18px -4px rgba(0,0,0,.88),
-      inset -14px 0 18px -4px rgba(0,0,0,.9),
-      inset 3px 0 4px rgba(255,212,218,.28),
-      inset -3px 0 4px rgba(255,196,204,.22),
+      inset 18px 0 22px -4px rgba(0,0,0,.9),
+      inset -18px 0 22px -4px rgba(0,0,0,.92),
+      inset 5px 0 6px rgba(255,216,222,.28),
+      inset -5px 0 6px rgba(255,200,208,.22),
       inset 0 2px 3px rgba(255,232,226,.46),
       inset 0 -2px 4px rgba(0,0,0,.78);
   }
@@ -306,8 +304,8 @@
     opacity:.72;
   }
   .packRipple { position:absolute; top:38px; left:0; right:0; height:64px; z-index:5; pointer-events:none; opacity:0; background:repeating-linear-gradient(108deg,transparent 0 10px,rgba(255,230,235,.22) 12px 15px,rgba(0,0,0,.36) 16px 21px,transparent 22px 30px); mix-blend-mode:overlay; transform-origin:left top; will-change:transform,opacity; }
-  /* 上下热封压扁薄边（比鼓肚扁平且更深，强化一扁一鼓体积对比） */
-  .packCrimpTop, .packCrimpBot { position:absolute; left:0; right:0; height:24px; z-index:7; background:repeating-linear-gradient(90deg,rgba(255,236,232,.22) 0 1.5px,rgba(0,0,0,.64) 1.5px 4.5px), linear-gradient(180deg,#3a0d18 0%,#1a060c 68%,#0f0407 100%); box-shadow:0 2px 5px rgba(0,0,0,.72), inset 0 -1px 0 rgba(255,210,196,.42); }
+  /* 上下热封压扁薄边（收窄至 228px，与下方外鼓至 240px 的饱满鼓肚形成清晰一扁一鼓体积反差） */
+  .packCrimpTop, .packCrimpBot { position:absolute; left:6px; right:6px; height:24px; z-index:7; background:repeating-linear-gradient(90deg,rgba(255,236,232,.22) 0 1.5px,rgba(0,0,0,.64) 1.5px 4.5px), linear-gradient(180deg,#3a0d18 0%,#1a060c 68%,#0f0407 100%); box-shadow:0 2px 5px rgba(0,0,0,.72), inset 0 -1px 0 rgba(255,210,196,.42); }
   .packCrimpTop { top:0; clip-path:polygon(0 0,3% 26%,6% 0,9% 26%,12% 0,15% 26%,18% 0,21% 26%,24% 0,27% 26%,30% 0,33% 26%,36% 0,39% 26%,42% 0,45% 26%,48% 0,51% 26%,54% 0,57% 26%,60% 0,63% 26%,66% 0,69% 26%,72% 0,75% 26%,78% 0,81% 26%,84% 0,87% 26%,90% 0,93% 26%,96% 0,100% 22%,100% 100%,0 100%); }
   .packCrimpBot { bottom:0; box-shadow:0 -2px 6px rgba(0,0,0,.76), inset 0 1px 0 rgba(255,205,192,.36); clip-path:polygon(0 0,100% 0,100% 78%,96% 100%,93% 74%,90% 100%,87% 74%,84% 100%,81% 74%,78% 100%,75% 74%,72% 100%,69% 74%,66% 100%,63% 74%,60% 100%,57% 74%,54% 100%,51% 74%,48% 100%,45% 74%,42% 100%,39% 74%,36% 100%,33% 74%,30% 100%,27% 74%,24% 100%,21% 74%,18% 100%,15% 74%,12% 100%,9% 74%,6% 100%,3% 74%,0 100%); }
   .packArt { position:relative; z-index:4; height:100%; padding:52px 18px 34px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; pointer-events:none; }
@@ -2679,11 +2677,11 @@ function mountPackStage(container, opts){
       const vp = rawOverride ? clamped : mapPhysicalProgress(clamped);
       const vBoost = Math.max(-0.5, Math.min(1.6, vel || 0));
       const tornX = STRIP_W * vp;
-      // 真正从顶部切掉已撕开的区域（露出后方透底缺口与卡片顶边）
+      // 真正从顶部切掉已撕开的区域（保留中腹外鼓 240px 枕形弧线轮廓，严丝合缝对齐 228px 热封口）
       if (packBody) {
         if (vp > 0.01) {
-          const cutX = Math.min(STRIP_W, Math.round(tornX));
-          packBody.style.clipPath = 'polygon(0 ' + (STRIP_H - 2) + 'px,' + cutX + 'px ' + (STRIP_H - 2) + 'px,' + cutX + 'px 0,100% 0,100% 100%,0 100%)';
+          const cutX = Math.min(STRIP_W, Math.round(tornX)) + 6;
+          packBody.style.clipPath = 'polygon(4px ' + (STRIP_H - 2) + 'px,' + cutX + 'px ' + (STRIP_H - 2) + 'px,' + cutX + 'px 0,234px 0,234px 24px,236.5px 46px,238.6px 82px,239.7px 124px,240px 163px,239.7px 202px,238.6px 244px,236.5px 280px,234px 302px,234px 326px,6px 326px,6px 302px,3.5px 280px,1.4px 244px,0.3px 202px,0px 163px,0.3px 124px,1.4px 82px,3.5px 46px)';
         } else {
           packBody.style.clipPath = '';
         }
