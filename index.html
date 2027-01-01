@@ -6,8 +6,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-/* v5.8.4 cache-bust: force fresh URL once per version, preserve all params/hash */
-(function(){try{var V='584';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
+/* v5.8.5 cache-bust: force fresh URL once per version, preserve all params/hash */
+(function(){try{var V='585';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>吧唧抽奖 · 秘密逃联盟</title>
@@ -1537,55 +1537,117 @@ const Haptics = (function(){
   };
 })();
 
-// ================= v5.7.3 Web Audio 零外挂实时音效引擎（撕铝箔脆响 / 半撕回弹 / 眯卡 / 揭晓和弦） =================
+// ================= v5.8.5 抽卡大作级 Web Audio 零外挂实时音效引擎（压限总线 / iOS 首触解锁 / 蓄力撕箔 / 开袋冲击 / 分层出金钟琴） =================
 const FoilAudio = (function(){
   const MUTE_KEY = 'baji_sfx_muted';
-  let ctx = null, noiseBuf = null, muted = false;
+  let ctx = null, masterBus = null, foilBuf = null, silkBuf = null, muted = false, unlocked = false;
   try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (_) {}
-  let lastTearStep = -1, lastTearTs = 0, lastPeekStep = -1, lastPeekTs = 0;
+  let lastTearStep = -1, lastTearTs = 0, lastPeekStep = -1, lastPeekTs = 0, peekBeatFired = false;
 
   function ensureCtx(){
     if (muted || typeof window === 'undefined') return null;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!ctx) {
-      try { ctx = new AC(); } catch (_) { return null; }
+      try {
+        ctx = new AC();
+        // 总线压限器：手机外放音量饱满爽脆，绝不破音炸耳
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-12, ctx.currentTime);
+        comp.knee.setValueAtTime(18, ctx.currentTime);
+        comp.ratio.setValueAtTime(8, ctx.currentTime);
+        comp.attack.setValueAtTime(0.003, ctx.currentTime);
+        comp.release.setValueAtTime(0.12, ctx.currentTime);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(1.38, ctx.currentTime);
+        comp.connect(gain);
+        gain.connect(ctx.destination);
+        masterBus = comp;
+      } catch (_) { return null; }
     }
     if (ctx.state === 'suspended') {
       try { ctx.resume(); } catch (_) {}
     }
-    if (!noiseBuf && ctx) {
+    if (!foilBuf && ctx) {
       const sr = ctx.sampleRate || 44100;
-      const len = Math.floor(sr * 0.45);
-      noiseBuf = ctx.createBuffer(1, len, sr);
-      const data = noiseBuf.getChannelData(0);
+      const len = Math.floor(sr * 0.65);
+      // 1) 金属铝箔纤维脆噪（带高频微突刺颗粒）
+      foilBuf = ctx.createBuffer(1, len, sr);
+      const fd = foilBuf.getChannelData(0);
       let prev = 0;
       for (let i = 0; i < len; i++) {
         const w = Math.random() * 2 - 1;
-        // 略微高频加权，模拟金属复合铝箔纤维的脆质感
-        data[i] = Math.max(-1, Math.min(1, w - prev * 0.32));
+        const spike = Math.random() > 0.965 ? (Math.random() > 0.5 ? 1.55 : -1.55) : 1.0;
+        fd[i] = Math.max(-1, Math.min(1, (w - prev * 0.42) * spike));
         prev = w;
+      }
+      // 2) 丝绸柔噪（用于开袋泄压气流、眯卡摩擦与切卡“唰”声）
+      silkBuf = ctx.createBuffer(1, len, sr);
+      const sd = silkBuf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + w * 0.029;
+        b1 = 0.985 * b1 + w * 0.032;
+        b2 = 0.950 * b2 + w * 0.048;
+        sd[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + w * 0.18) * 1.4));
       }
     }
     return ctx;
   }
 
-  function playNoiseBurst(c, dur, freq, q, gainPeak, freqEnd){
-    const now = c.currentTime;
+  function unlockIOS(){
+    const c = ensureCtx();
+    if (!c || unlocked) return;
+    try {
+      const b = c.createBuffer(1, 1, 22050);
+      const s = c.createBufferSource();
+      s.buffer = b;
+      s.connect(c.destination);
+      s.start(0);
+      if (c.state === 'suspended') c.resume();
+      unlocked = true;
+    } catch (_) {}
+  }
+
+  // 全局首次触碰预解锁，保证 iPhone 微信第一次操作即响
+  if (typeof window !== 'undefined') {
+    const preUnlock = () => { if (!muted) unlockIOS(); };
+    window.addEventListener('touchstart', preUnlock, { passive: true, once: true });
+    window.addEventListener('pointerdown', preUnlock, { passive: true, once: true });
+  }
+
+  function playNoise(c, buf, dur, freq, q, gainPeak, freqEnd, filterType, delaySec){
+    const t0 = c.currentTime + (delaySec || 0);
     const src = c.createBufferSource();
-    src.buffer = noiseBuf;
-    const bp = c.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(freq, now);
-    if (freqEnd) bp.frequency.exponentialRampToValueAtTime(Math.max(200, freqEnd), now + dur);
-    bp.Q.setValueAtTime(q, now);
+    src.buffer = buf;
+    const flt = c.createBiquadFilter();
+    flt.type = filterType || 'bandpass';
+    flt.frequency.setValueAtTime(Math.max(120, freq), t0);
+    if (freqEnd) flt.frequency.exponentialRampToValueAtTime(Math.max(120, freqEnd), t0 + dur);
+    flt.Q.setValueAtTime(q || 2.0, t0);
     const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(gainPeak, now + Math.min(0.006, dur * 0.2));
-    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    src.connect(bp); bp.connect(g); g.connect(c.destination);
-    const offset = Math.random() * Math.max(0.01, noiseBuf.duration - dur - 0.02);
-    src.start(now, offset, dur + 0.01);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gainPeak, t0 + Math.min(0.006, dur * 0.18));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(flt); flt.connect(g); g.connect(masterBus || c.destination);
+    const offset = Math.random() * Math.max(0.01, buf.duration - dur - 0.02);
+    src.start(t0, offset, dur + 0.015);
+  }
+
+  function playTone(c, type, freq, freqEnd, dur, peak, delaySec, detuneCents){
+    const t0 = c.currentTime + (delaySec || 0);
+    const osc = c.createOscillator();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    if (freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(24, freqEnd), t0 + dur);
+    if (detuneCents) osc.detune.setValueAtTime(detuneCents, t0);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(peak, t0 + Math.min(0.012, dur * 0.15));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(masterBus || c.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
   }
 
   return {
@@ -1593,106 +1655,144 @@ const FoilAudio = (function(){
     toggleMute(){
       muted = !muted;
       try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (_) {}
-      if (!muted) ensureCtx();
+      if (!muted) {
+        unlockIOS();
+        const c = ensureCtx();
+        if (c) playTone(c, 'triangle', 660, 880, 0.09, 0.12, 0);
+      }
       return muted;
     },
-    unlock(){ ensureCtx(); },
+    unlock(){ unlockIOS(); },
     resetTear(){ lastTearStep = -1; lastTearTs = 0; },
-    resetPeek(){ lastPeekStep = -1; lastPeekTs = 0; },
+    resetPeek(){ lastPeekStep = -1; lastPeekTs = 0; peekBeatFired = false; },
     tearStep(progress, vel){
       const c = ensureCtx();
       if (!c) return;
-      const step = Math.floor(progress * 16);
+      const step = Math.floor(progress * 18);
       const nowMs = Date.now();
-      const speed = Math.min(1.6, Math.abs(vel || 0));
-      const minGap = Math.max(28, 62 - speed * 22);
+      const speed = Math.min(1.8, Math.abs(vel || 0));
+      const minGap = Math.max(24, 56 - speed * 20);
       if (step === lastTearStep || step <= 0 || nowMs - lastTearTs < minGap) return;
       lastTearStep = step;
       lastTearTs = nowMs;
-      // 主铝箔纤维扯断脆响
-      const baseFreq = 2500 + progress * 2100 + (Math.random() - 0.5) * 450;
-      const peak = Math.min(0.24, 0.11 + speed * 0.065 + (step % 3 === 0 ? 0.03 : 0));
-      playNoiseBurst(c, 0.034 + Math.random() * 0.016, baseFreq, 2.8 + Math.random() * 1.4, peak, baseFreq * 1.22);
-      // 叠加极短高频铝箔微噼啪瞬态
+      // 1) 主铝箔撕裂纤维脆响（随进度升高紧张感）
+      const baseFreq = 2200 + progress * 2600 + (Math.random() - 0.5) * 420;
+      const peak = Math.min(0.42, 0.20 + speed * 0.11 + (step % 3 === 0 ? 0.06 : 0));
+      playNoise(c, foilBuf, 0.036 + Math.random() * 0.018, baseFreq, 2.4 + Math.random() * 1.2, peak, baseFreq * 1.28, 'bandpass');
+      // 2) 高频复合膜“噼啪”拉断瞬态
+      playNoise(c, foilBuf, 0.016, 6200 + Math.random() * 1800, 3.6, peak * 0.68, 8600, 'highpass');
+      // 3) 随撕裂进度步步攀升的微弱蓄力晶体音（拉越远越期待！）
       if (step % 2 === 0) {
-        playNoiseBurst(c, 0.016, 5800 + Math.random() * 1400, 4.2, peak * 0.55);
+        const riseNote = 392 * Math.pow(2, (progress * 12) / 12);
+        playTone(c, 'sine', riseNote, riseNote * 1.03, 0.075, 0.055 + progress * 0.045, 0);
       }
     },
     springBack(fromP){
       const c = ensureCtx();
       if (!c || (fromP || 0) < 0.05) return;
-      const now = c.currentTime;
-      // 1) 铝箔回卷沙沙声（高频快速下扫）
-      playNoiseBurst(c, 0.11, 3400, 2.1, Math.min(0.14, 0.06 + fromP * 0.1), 850);
-      // 2) 软弹性膜轻弹低频 thump
-      const osc = c.createOscillator();
-      const g = c.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(168, now);
-      osc.frequency.exponentialRampToValueAtTime(64, now + 0.09);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.11, now + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
-      osc.connect(g); g.connect(c.destination);
-      osc.start(now); osc.stop(now + 0.11);
+      // 1) 铝箔弹性回卷“咻——”
+      playNoise(c, foilBuf, 0.13, 3800, 1.9, Math.min(0.28, 0.12 + fromP * 0.18), 760, 'bandpass', 0);
+      // 2) 弹性双震回弹低音“啪嗒”
+      playTone(c, 'triangle', 195, 68, 0.11, 0.22, 0);
+      playTone(c, 'sine', 135, 58, 0.09, 0.12, 0.075);
     },
     tearOpen(){
       const c = ensureCtx();
       if (!c) return;
-      // 彻底撕断清脆“嘶——咔！”+ 轻微空气泄压
-      playNoiseBurst(c, 0.085, 3200, 1.9, 0.24, 6200);
-      setTimeout(() => {
-        const c2 = ensureCtx();
-        if (c2) playNoiseBurst(c2, 0.11, 5200, 1.5, 0.15, 1900);
-      }, 36);
+      // 1) 干脆利落撕断“咔嚓！”
+      playNoise(c, foilBuf, 0.09, 3400, 1.6, 0.44, 7200, 'bandpass', 0);
+      // 2) 充气袋空气泄压“嘶——”
+      playNoise(c, silkBuf, 0.22, 5400, 1.1, 0.28, 1300, 'bandpass', 0.022);
+      // 3) 深沉饱满开袋低频冲击波 Sub-Bass Thump
+      playTone(c, 'sine', 130, 42, 0.24, 0.42, 0.015);
+      playTone(c, 'triangle', 220, 72, 0.12, 0.18, 0.015);
+      // 4) 璀璨上扬开包魔力琶音（把爽感瞬间推满！）
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+        playTone(c, 'triangle', f, f * 1.01, 0.28, 0.11, 0.03 + idx * 0.034);
+        playTone(c, 'sine', f * 2, null, 0.22, 0.045, 0.04 + idx * 0.034);
+      });
     },
     peekSlide(p){
       const c = ensureCtx();
       if (!c) return;
-      const step = Math.floor(p * 10);
+      // 滑过 42% 临近揭晓触发一声低沉抓心的悬念心跳
+      if (p >= 0.42 && !peekBeatFired) {
+        peekBeatFired = true;
+        playTone(c, 'sine', 96, 46, 0.16, 0.24, 0);
+        playTone(c, 'sine', 84, 42, 0.14, 0.15, 0.11);
+      }
+      const step = Math.floor(p * 12);
       const nowMs = Date.now();
-      if (step === lastPeekStep || step <= 0 || nowMs - lastPeekTs < 65) return;
+      if (step === lastPeekStep || step <= 0 || nowMs - lastPeekTs < 52) return;
       lastPeekStep = step; lastPeekTs = nowMs;
-      playNoiseBurst(c, 0.026, 1750 + p * 850, 2.4, 0.045, 1200);
+      playNoise(c, silkBuf, 0.034, 1500 + p * 1200, 2.0, 0.10 + p * 0.05, 900, 'bandpass');
     },
     peekSpring(){
       const c = ensureCtx();
       if (!c) return;
-      playNoiseBurst(c, 0.07, 2100, 2.2, 0.055, 780);
+      peekBeatFired = false;
+      playNoise(c, silkBuf, 0.09, 2300, 1.8, 0.12, 720, 'bandpass');
+      playTone(c, 'triangle', 150, 74, 0.08, 0.11, 0);
     },
     crinkle(){
       const c = ensureCtx();
       if (!c) return;
       const nowMs = Date.now();
-      if (nowMs - lastPeekTs < 140) return;
+      if (nowMs - lastPeekTs < 120) return;
       lastPeekTs = nowMs;
-      playNoiseBurst(c, 0.032, 3400 + Math.random() * 1400, 3.6, 0.038, 2200);
+      playNoise(c, foilBuf, 0.042, 3200 + Math.random() * 1600, 3.0, 0.16, 2000, 'bandpass', 0);
+      playNoise(c, foilBuf, 0.028, 5200 + Math.random() * 1200, 3.8, 0.11, 3400, 'bandpass', 0.032);
+    },
+    cardNext(){
+      const c = ensureCtx();
+      if (!c) return;
+      playNoise(c, silkBuf, 0.11, 1400, 1.6, 0.18, 3600, 'bandpass', 0);
+      playTone(c, 'sine', 330, 520, 0.08, 0.08, 0.01);
     },
     reveal(rarity, isGod){
       const c = ensureCtx();
       if (!c) return;
-      const now = c.currentTime;
-      const notes = isGod || rarity === 'gold'
-        ? [523.25, 659.25, 783.99, 1046.5]
-        : rarity === 'purple'
-        ? [440, 554.37, 659.25]
-        : rarity === 'blue'
-        ? [392, 523.25]
-        : [349.23, 440];
-      notes.forEach((freq, idx) => {
-        const t0 = now + idx * 0.048;
-        const osc = c.createOscillator();
-        const g = c.createGain();
-        osc.type = isGod || rarity === 'gold' ? 'sine' : 'triangle';
-        osc.frequency.setValueAtTime(freq, t0);
-        const peak = isGod || rarity === 'gold' ? 0.11 : 0.07;
-        const dur = isGod || rarity === 'gold' ? 0.62 : 0.34;
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.linearRampToValueAtTime(peak, t0 + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        osc.connect(g); g.connect(c.destination);
-        osc.start(t0); osc.stop(t0 + dur + 0.02);
-      });
+      if (isGod || rarity === 'gold') {
+        // 隐藏款 / 一等奖：史诗级“出金”颅内高潮（低频重击 + 鎏金钟琴九和弦 + 双声部泛音 + 高频星尘碎铃）
+        playTone(c, 'sine', 110, 36, 0.42, 0.48, 0);
+        playTone(c, 'triangle', 220, 55, 0.22, 0.24, 0);
+        playNoise(c, silkBuf, 0.26, 4800, 1.2, 0.24, 1600, 'highpass', 0.01);
+        const goldChord = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+        goldChord.forEach((f, idx) => {
+          const d = 0.02 + idx * 0.044;
+          playTone(c, 'triangle', f, null, 0.85, 0.18, d, -5);
+          playTone(c, 'sine', f, null, 0.92, 0.16, d, 5);
+          playTone(c, 'sine', f * 2, null, 0.55, 0.075, d + 0.012);
+        });
+        // 高频金色星尘闪耀尾音
+        [2093, 2637, 3136, 3951].forEach((f, idx) => {
+          playTone(c, 'sine', f, null, 0.48, 0.06, 0.22 + idx * 0.055);
+        });
+      } else if (rarity === 'purple') {
+        // 二等奖：华丽紫晶和弦 + 柔冲击
+        playTone(c, 'sine', 118, 48, 0.26, 0.30, 0);
+        playNoise(c, silkBuf, 0.16, 4200, 1.5, 0.15, 1800, 'bandpass', 0.01);
+        [440, 554.37, 659.25, 880, 1108.73].forEach((f, idx) => {
+          const d = 0.015 + idx * 0.042;
+          playTone(c, 'triangle', f, null, 0.56, 0.16, d, -4);
+          playTone(c, 'sine', f * 2, null, 0.36, 0.06, d + 0.01, 4);
+        });
+      } else if (rarity === 'blue') {
+        // 三等奖：清亮水晶四音上行
+        playTone(c, 'sine', 130, 58, 0.18, 0.22, 0);
+        [392, 493.88, 587.33, 783.99].forEach((f, idx) => {
+          const d = 0.01 + idx * 0.042;
+          playTone(c, 'triangle', f, null, 0.42, 0.15, d);
+          playTone(c, 'sine', f * 2, null, 0.28, 0.05, d + 0.01);
+        });
+      } else {
+        // 普通款：清脆金属徽章落地“叮—” + 温暖大三和弦短扫弦
+        playTone(c, 'sine', 148, 66, 0.14, 0.18, 0);
+        [523.25, 659.25, 783.99].forEach((f, idx) => {
+          playTone(c, 'triangle', f, null, 0.34, 0.14, idx * 0.036);
+          playTone(c, 'sine', f * 2, null, 0.20, 0.04, idx * 0.036 + 0.008);
+        });
+      }
     }
   };
 })();
@@ -3481,6 +3581,7 @@ function mountPackStage(container, opts){
         function goNextCard(){
           if (advancing) return;
           advancing = true;
+          FoilAudio.cardNext();
           if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; pendingMove = null; }
           cardEl.classList.add('exitUp');
           setTimeout(() => {
@@ -9272,7 +9373,7 @@ if (qs.has('demo')) {
   let demoKind = qs.get('demo') === 'ref' ? 'ref' : 'baji';
   function renderDemo(){
     app.innerHTML =
-      '<h1>撕包手感预览 · v5.8.4</h1>' +
+      '<h1>撕包手感预览 · v5.8.5</h1>' +
       '<div class="store">纯前端演示 · 不消耗次数 · 不写数据库</div>' +
       '<div style="display:flex;gap:8px;margin-bottom:8px">' +
         '<button class="refBtn' + (demoKind==='baji'?'':' outline') + '" id="dmBaji" style="flex:1">吧唧卡包（隐藏+普通）</button>' +
@@ -9335,5 +9436,5 @@ else if (npcFromUrl && storeOf(npcFromUrl)) {
 else if (qs.get('admin')) homeView('stats');
 else homeView('npc');
 </script>
-<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.8.4</div></body>
+<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.8.5</div></body>
 </html>
