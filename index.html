@@ -6,8 +6,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-/* v5.8.2 cache-bust: force fresh URL once per version, preserve all params/hash */
-(function(){try{var V='582';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
+/* v5.8.4 cache-bust: force fresh URL once per version, preserve all params/hash */
+(function(){try{var V='584';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>吧唧抽奖 · 秘密逃联盟</title>
@@ -211,7 +211,7 @@
   .skipHint { position:absolute; right:12px; bottom:8px; z-index:26; font-size:11px; color:rgba(255,220,225,.55); letter-spacing:1px; pointer-events:none; }
 
   .packFloorShadow { position:relative; z-index:2; width:214px; height:26px; margin-top:-22px; border-radius:50%; background:radial-gradient(ellipse at center,rgba(0,0,0,.92) 0%,rgba(16,3,7,.58) 46%,transparent 80%); filter:blur(7px); transform:translate3d(var(--sh-tx,0px),0,0) scale(var(--sh-sc,1)); transition:transform .16s ease-out, opacity .3s ease; pointer-events:none; }
-  /* v5.8.2 原生像素级 3D 充气枕式盲袋舞台（顶部预留充足翻卷空间，绝不裁切） */
+  /* v5.8.3 原生像素级 3D 充气枕式盲袋舞台（顶部预留充足翻卷空间，绝不裁切） */
   .pack3dWrap { position:relative; z-index:4; width:310px; height:396px; user-select:none; -webkit-user-select:none; touch-action:none; transition:transform .34s cubic-bezier(.22,1.2,.36,1), opacity .32s ease; }
   .pack3dWrap.burst { transform:scale(1.04) translateY(18px); opacity:0; pointer-events:none; }
   .pack3dWrap.reject { animation:packReject .42s cubic-bezier(.22,1.2,.36,1); }
@@ -2086,10 +2086,12 @@ function playPackFx(canvas, mode){
   requestAnimationFrame(frame);
 }
 
-// ================= v5.8.1 原生 WebGL 3D 充气枕式盲袋 + 实时物理撕裂特效引擎 =================
+// ================= v5.8.3 Retina 超采样 3D 充气枕式盲袋 + 真实铝箔撕条引擎 =================
+// 跨实例缓存：高度场几何（按超采样倍率）与烘焙贴图（按倍率+卡数文案），重复挂载零等待。
+const FOIL_PACK_CACHE = { geo: {}, lit: {}, litKeys: [], logo: null };
 function createFoilPack3D(glCanvas, fxCanvas, countLabel){
   const W_CSS = 310, H_CSS = 396;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
   glCanvas.width = Math.round(W_CSS * dpr);
   glCanvas.height = Math.round(H_CSS * dpr);
   fxCanvas.width = Math.round(W_CSS * dpr);
@@ -2098,6 +2100,8 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
   const fx = fxCanvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
   glCanvas.dataset.renderer = 'normalmap-3d-2d';
 
   // 卡包在 310x396 画布上的基准尺寸与坐标（顶部留足 66px 给翻卷顶盖与涌光，彻底防裁切）
@@ -2116,18 +2120,22 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
 
   // ==================== 1. 像素级 3D 充气枕式高度场 + 法线 PBR 烘培 ====================
   // 真实解决：彻底去掉上下硬直角、做出真实圆润四角 + 锯齿压边 + 外鼓饱满中腹 + 四角立体铝箔褶皱！
-  const BW = 256, BH = 356; // 离屏高精渲染尺寸（含外鼓余量）
+  const BW = 256, BH = 356; // 逻辑尺寸（几何/光照公式均以此为单位）
+  // Retina 超采样倍率：iPhone 3x → 768x1068 物理像素烘焙，文字、压齿、LOGO 全部锐利
+  const TS = Math.max(2, Math.min(3, Math.ceil((window.devicePixelRatio || 1) - 0.05)));
+  const TW = BW * TS, TH = BH * TS;
   const padX = 16, padY = 12; // 预留左右外鼓弧线和锯齿空间
   const baseCanvas = document.createElement('canvas');
-  baseCanvas.width = BW; baseCanvas.height = BH;
+  baseCanvas.width = TW; baseCanvas.height = TH;
   const bctx = baseCanvas.getContext('2d');
 
   // 1a) 先绘制高清印刷底图（深红丝绒底 + 冷银热封压带 + 烫金线 + 品牌 LOGO + 卡数胶囊）
   const artCanvas = document.createElement('canvas');
-  artCanvas.width = BW; artCanvas.height = BH;
+  artCanvas.width = TW; artCanvas.height = TH;
   const actx = artCanvas.getContext('2d');
 
   function paintArtwork(logoImg){
+    actx.setTransform(TS, 0, 0, TS, 0, 0);
     actx.clearRect(0, 0, BW, BH);
     const iw = BW - padX * 2, ih = BH - padY * 2;
     const x0 = padX, y0 = padY;
@@ -2143,8 +2151,8 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
 
     // 细腻斜向几何暗纹
     actx.save();
-    actx.strokeStyle = 'rgba(255,216,192,0.045)';
-    actx.lineWidth = 1;
+    actx.strokeStyle = 'rgba(255,216,192,0.05)';
+    actx.lineWidth = 0.7;
     for (let i = -BH; i < BW + BH; i += 10) {
       actx.beginPath(); actx.moveTo(i, 0); actx.lineTo(i + BH, BH); actx.stroke();
       actx.beginPath(); actx.moveTo(i + BH, 0); actx.lineTo(i, BH); actx.stroke();
@@ -2265,7 +2273,7 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
     if (py < topEdge || py > botEdge) return null;
 
     // 抗锯齿边缘柔和 alpha
-    const aa = Math.min(1, (py - topEdge) * 1.1, (botEdge - py) * 1.1, lx * 0.9, rx * 0.9);
+    const aa = Math.max(0, Math.min(1, (py - topEdge) * TS, (botEdge - py) * TS, lx * TS, rx * TS));
 
     // 计算真实 3D 高度 Z(u, v) 与曲面法线
     const isSeal = !inBelly;
@@ -2302,31 +2310,30 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
     return { z, u, vn: vnRaw, isSeal, aa };
   }
 
-  // 预计算每个像素的 3D 高度表与印刷像素，实时/初始化快速着色
-  const heightMap = new Float32Array(BW * BH);
-  const maskMap = new Uint8Array(BW * BH);
-  const sealMap = new Uint8Array(BW * BH);
-  const aaMap = new Float32Array(BW * BH);
-  const uMap = new Float32Array(BW * BH);
-  for (let y = 0; y < BH; y++) {
-    for (let x = 0; x < BW; x++) {
-      const idx = y * BW + x;
-      const s = evalPouchSurface(x, y);
-      if (s) {
-        heightMap[idx] = s.z;
-        maskMap[idx] = 1;
-        sealMap[idx] = s.isSeal ? 1 : 0;
-        aaMap[idx] = s.aa;
-        uMap[idx] = s.u;
+  // 预计算每个物理像素的 3D 高度表（按像素中心采样，跨实例缓存）
+  let geo = FOIL_PACK_CACHE.geo[TS];
+  if (!geo) {
+    const n = TW * TH, inv = 1 / TS;
+    geo = { height: new Float32Array(n), mask: new Uint8Array(n), seal: new Uint8Array(n), aa: new Float32Array(n), u: new Float32Array(n) };
+    for (let y = 0; y < TH; y++) {
+      for (let x = 0; x < TW; x++) {
+        const s = evalPouchSurface((x + 0.5) * inv, (y + 0.5) * inv);
+        if (s) {
+          const idx = y * TW + x;
+          geo.height[idx] = s.z; geo.mask[idx] = 1; geo.seal[idx] = s.isSeal ? 1 : 0;
+          geo.aa[idx] = s.aa; geo.u[idx] = s.u;
+        }
       }
     }
+    FOIL_PACK_CACHE.geo[TS] = geo;
   }
+  const heightMap = geo.height, maskMap = geo.mask, sealMap = geo.seal, aaMap = geo.aa, uMap = geo.u;
 
   // 将印刷贴图与 3D 高度场法线光照合成为真实 PBR 立体充气盲袋纹理
   function bakePouchLit(logoImg){
     paintArtwork(logoImg);
-    const src = actx.getImageData(0, 0, BW, BH).data;
-    const outImg = bctx.createImageData(BW, BH);
+    const src = actx.getImageData(0, 0, TW, TH).data;
+    const outImg = bctx.createImageData(TW, TH);
     const dst = outImg.data;
 
     // 主聚光灯（左前上）+ 副补光（右前下）+ 顶部环境轮廓光
@@ -2339,18 +2346,19 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
     const h2l = Math.hypot(l2x + vx, l2y + vy, l2z + vz);
     const h2x = (l2x + vx) / h2l, h2y = (l2y + vy) / h2l, h2z = (l2z + vz) / h2l;
 
-    for (let y = 1; y < BH - 1; y++) {
-      for (let x = 1; x < BW - 1; x++) {
-        const idx = y * BW + x;
+    for (let y = 1; y < TH - 1; y++) {
+      for (let x = 1; x < TW - 1; x++) {
+        const idx = y * TW + x;
         if (!maskMap[idx]) continue;
 
         // 中心差分法线计算（真实 3D 曲面斜率！）
         const zL = maskMap[idx - 1] ? heightMap[idx - 1] : heightMap[idx] * 0.5;
         const zR = maskMap[idx + 1] ? heightMap[idx + 1] : heightMap[idx] * 0.5;
-        const zU = maskMap[idx - BW] ? heightMap[idx - BW] : heightMap[idx] * 0.5;
-        const zD = maskMap[idx + BW] ? heightMap[idx + BW] : heightMap[idx] * 0.5;
-        const dzdx = (zR - zL) * 0.72;
-        const dzdy = (zD - zU) * 0.72;
+        const zU = maskMap[idx - TW] ? heightMap[idx - TW] : heightMap[idx] * 0.5;
+        const zD = maskMap[idx + TW] ? heightMap[idx + TW] : heightMap[idx] * 0.5;
+        // 斜率换算回逻辑像素单位，保证超采样后光照体积与原版一致
+        const dzdx = (zR - zL) * 0.72 * TS;
+        const dzdy = (zD - zU) * 0.72 * TS;
         let nx = -dzdx, ny = -dzdy, nz = 1.0;
         const nl = Math.hypot(nx, ny, nz) || 1;
         nx /= nl; ny /= nl; nz /= nl;
@@ -2392,10 +2400,157 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
     }
     bctx.putImageData(outImg, 0, 0);
   }
-  bakePouchLit(null);
-  const logoImg = new Image();
-  logoImg.onload = () => bakePouchLit(logoImg);
-  logoImg.src = LOGO_DATA_URI;
+  // 预烘焙投影贴图（逻辑四周留 SHADOW_M 余量）
+  const SHADOW_M = 30;
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = Math.round((BW + SHADOW_M * 2) * 1.5);
+  shadowCanvas.height = Math.round((BH + SHADOW_M * 2) * 1.5);
+  function bakeShadow(){
+    const sc = shadowCanvas.getContext('2d');
+    const k = 1.5, far = 4000;
+    sc.clearRect(0, 0, shadowCanvas.width, shadowCanvas.height);
+    sc.save();
+    sc.shadowColor = 'rgba(0,0,0,0.8)';
+    sc.shadowBlur = 13 * k;
+    sc.shadowOffsetX = far;
+    sc.drawImage(baseCanvas, 0, 0, TW, TH, SHADOW_M * k - far, SHADOW_M * k, BW * k, BH * k);
+    sc.restore();
+  }
+
+  // ---------- 撕条三层贴图：外红印刷面 / 内银铝箔面 / 明暗遮罩 ----------
+  const TEAR_SRC_Y = V_TEAR * BH;                       // 撕裂线在逻辑源坐标中的位置
+  const CAP_SRC_HL = Math.ceil(TEAR_SRC_Y + 6);         // 撕条源高度（含锯齿余量，逻辑像素）
+  const CAP_SRC_H = CAP_SRC_HL * TS;                    // 物理像素
+  const SRC_KY = BH / (PH + 20);                        // 目标像素 → 源逻辑像素（纵向）
+  const mkCanvas = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
+  const capFront = mkCanvas(TW, CAP_SRC_H), capBack = mkCanvas(TW, CAP_SRC_H);
+  const capDark = mkCanvas(TW, CAP_SRC_H), capLite = mkCanvas(TW, CAP_SRC_H);
+  // 撕口毛边：在主锯齿上叠加薄膜纤维级的细碎抖动
+  const fiberPx = (u) => Math.sin(u * 611 + toothSeed) * 0.32 + Math.sin(u * 1303 + 0.7) * 0.22 + Math.sin(u * 2711) * 0.12;
+  function tearEdgeY(u){ return TEAR_SRC_Y + tearToothPx(u) * SRC_KY + fiberPx(u); }
+  function traceTearEdge(c, reverse){
+    const N = 160;
+    for (let j = 0; j <= N; j++) {
+      const u = (reverse ? N - j : j) / N;
+      c.lineTo(u * BW, tearEdgeY(u));
+    }
+  }
+  let backNoise = null;
+  function buildCapTextures(){
+    // 外红面：直接取高清烘焙卡包顶部（真实热封压齿、竖向压纹、圆角全部保留）
+    const f = capFront.getContext('2d');
+    f.setTransform(1, 0, 0, 1, 0, 0);
+    f.clearRect(0, 0, TW, CAP_SRC_H);
+    f.drawImage(baseCanvas, 0, 0, TW, CAP_SRC_H, 0, 0, TW, CAP_SRC_H);
+    f.setTransform(TS, 0, 0, TS, 0, 0);
+    f.globalCompositeOperation = 'destination-in';
+    f.beginPath(); f.moveTo(-2, -2); f.lineTo(BW + 2, -2); traceTearEdge(f, true); f.closePath(); f.fill();
+    f.globalCompositeOperation = 'source-atop';
+    // 撕口白色 PET 纤维毛边 + 内侧压暗
+    f.lineJoin = 'round';
+    f.strokeStyle = 'rgba(40,6,14,0.55)'; f.lineWidth = 1.6;
+    f.beginPath(); f.moveTo(0, tearEdgeY(0) - 1.4); traceTearEdge(f, false); f.stroke();
+    f.strokeStyle = 'rgba(246,248,252,0.95)'; f.lineWidth = 0.9;
+    f.save(); f.translate(0, 0.35); f.beginPath(); f.moveTo(0, tearEdgeY(0)); traceTearEdge(f, false); f.stroke(); f.restore();
+    f.globalCompositeOperation = 'source-over';
+
+    // 内银面：铝箔内衬（拉丝 + 热封竖纹反压 + 褶皱晶面），形状与外红面完全一致
+    const k = capBack.getContext('2d');
+    k.setTransform(TS, 0, 0, TS, 0, 0);
+    k.globalCompositeOperation = 'source-over';
+    k.clearRect(0, 0, BW, CAP_SRC_HL);
+    const g = k.createLinearGradient(0, 0, 0, CAP_SRC_HL);
+    g.addColorStop(0, '#f4f6f9'); g.addColorStop(0.22, '#c9d1da'); g.addColorStop(0.46, '#eef2f6');
+    g.addColorStop(0.72, '#a7b1be'); g.addColorStop(1, '#dfe5ec');
+    k.fillStyle = g; k.fillRect(0, 0, BW, CAP_SRC_HL);
+    if (!backNoise) {
+      backNoise = [];
+      let seed = 97;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 260; i++) backNoise.push([rnd(), rnd(), rnd(), rnd()]);
+    }
+    // 横向拉丝
+    k.lineWidth = 0.35;
+    backNoise.forEach((r, i) => {
+      k.strokeStyle = i % 2 ? 'rgba(255,255,255,' + (0.10 + r[3] * 0.18).toFixed(3) + ')' : 'rgba(70,82,98,' + (0.05 + r[3] * 0.10).toFixed(3) + ')';
+      const y = r[1] * CAP_SRC_HL, x = r[0] * BW;
+      k.beginPath(); k.moveTo(x, y); k.lineTo(x + 18 + r[2] * 80, y + (r[3] - 0.5) * 0.6); k.stroke();
+    });
+    // 热封区竖向压纹（从内侧看是反向凹凸）
+    const sealTop = padY, sealH = Math.round((BH - padY * 2) * 0.095);
+    const period = (BW - padX * 2) / (170 / (Math.PI * 2));
+    for (let x = padX; x < BW - padX; x += period) {
+      k.fillStyle = 'rgba(86,98,114,0.22)'; k.fillRect(x, sealTop, period * 0.34, sealH);
+      k.fillStyle = 'rgba(255,255,255,0.30)'; k.fillRect(x + period * 0.38, sealTop, period * 0.22, sealH);
+    }
+    k.fillStyle = 'rgba(60,70,86,0.38)'; k.fillRect(0, sealTop + sealH, BW, 0.8);
+    k.fillStyle = 'rgba(255,255,255,0.55)'; k.fillRect(0, sealTop + sealH + 0.8, BW, 0.6);
+    // 铝箔褶皱晶面：细碎三角亮暗面
+    for (let i = 0; i < 46; i++) {
+      const r = backNoise[i], r2 = backNoise[i + 60];
+      const cx = padX + r[0] * (BW - padX * 2), cy = sealTop + sealH + 2 + r[1] * (CAP_SRC_HL - sealTop - sealH - 4);
+      const sz = 3 + r[2] * 7;
+      k.fillStyle = r2[0] > 0.5 ? 'rgba(255,255,255,' + (0.18 + r2[1] * 0.22).toFixed(3) + ')' : 'rgba(64,74,90,' + (0.10 + r2[1] * 0.16).toFixed(3) + ')';
+      k.beginPath();
+      k.moveTo(cx, cy - sz * 0.6);
+      k.lineTo(cx + sz * (0.4 + r2[2]), cy + sz * 0.3);
+      k.lineTo(cx - sz * (0.3 + r2[3] * 0.6), cy + sz * 0.45);
+      k.closePath(); k.fill();
+    }
+    k.setTransform(1, 0, 0, 1, 0, 0);
+    k.globalCompositeOperation = 'destination-in';
+    k.drawImage(capFront, 0, 0);
+    k.globalCompositeOperation = 'source-atop';
+    k.setTransform(TS, 0, 0, TS, 0, 0);
+    k.strokeStyle = 'rgba(255,255,255,0.95)'; k.lineWidth = 1.0;
+    k.beginPath(); k.moveTo(0, tearEdgeY(0)); traceTearEdge(k, false); k.stroke();
+    k.globalCompositeOperation = 'source-over';
+
+    // 明暗遮罩（与撕条同形，用于逐片法线光照）
+    [[capDark, '#07030a'], [capLite, '#fff8f0']].forEach(([cv, col]) => {
+      const m = cv.getContext('2d');
+      m.setTransform(1, 0, 0, 1, 0, 0);
+      m.globalCompositeOperation = 'source-over';
+      m.clearRect(0, 0, TW, CAP_SRC_H);
+      m.drawImage(capFront, 0, 0);
+      m.globalCompositeOperation = 'source-in';
+      m.fillStyle = col; m.fillRect(0, 0, TW, CAP_SRC_H);
+      m.globalCompositeOperation = 'source-over';
+    });
+  }
+
+  function onBaked(){ bakeShadow(); buildCapTextures(); }
+  const litKey = TS + '|' + countLabel;
+  function bakeWithLogo(logo){
+    const hit = logo ? FOIL_PACK_CACHE.lit[litKey] : null;
+    if (hit) {
+      bctx.clearRect(0, 0, TW, TH);
+      bctx.drawImage(hit, 0, 0);
+    } else {
+      bakePouchLit(logo);
+      if (logo) {
+        const keep = mkCanvas(TW, TH);
+        keep.getContext('2d').drawImage(baseCanvas, 0, 0);
+        FOIL_PACK_CACHE.lit[litKey] = keep;
+        FOIL_PACK_CACHE.litKeys.push(litKey);
+        while (FOIL_PACK_CACHE.litKeys.length > 4) delete FOIL_PACK_CACHE.lit[FOIL_PACK_CACHE.litKeys.shift()];
+      }
+    }
+    onBaked();
+  }
+  let logoImg = FOIL_PACK_CACHE.logo;
+  if (logoImg && logoImg.complete && logoImg.naturalWidth) {
+    bakeWithLogo(logoImg);
+  } else {
+    if (!FOIL_PACK_CACHE.lit[litKey]) bakeWithLogo(null);
+    if (!logoImg) {
+      logoImg = new Image();
+      logoImg.src = LOGO_DATA_URI;
+      FOIL_PACK_CACHE.logo = logoImg;
+    }
+    logoImg.addEventListener('load', () => { if (state.alive) bakeWithLogo(logoImg); }, { once: true });
+    if (FOIL_PACK_CACHE.lit[litKey]) bakeWithLogo(logoImg);
+  }
 
   // ==================== 2. 60fps 实时渲染：鼓包摇包 + 袋内立体闪卡 + 16段优雅翻卷顶盖 + 涌光火花 ====================
   const state = {
@@ -2539,122 +2694,236 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
     c.restore();
   }
 
-  // 绘制【完整舒展的 16 段圆柱翻卷 3D 顶盖】（正面热封压纹 + 背面高亮度拉丝银铝箔内衬，彻底告别揉纸疙瘩！）
+  // ---------- 真实铝箔撕条：3D 剥离 + 自由端卷成外红内银的纸卷 + 逐片法线光照 + 固定材质折痕 ----------
+  // 撕条被视为不可拉伸的薄带：沿长度 s（从撕裂前沿向左）积分出三维中心线，
+  // 近前沿段向观者翘起（露出透视压缩的红色外皮），自由端反向卷曲成纸卷，内侧银色铝箔自然露出。
+  const capCanvas = document.createElement('canvas');
+  capCanvas.width = glCanvas.width; capCanvas.height = glCanvas.height;
+  const cctx = capCanvas.getContext('2d');
+  cctx.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in cctx) cctx.imageSmoothingQuality = 'high';
+  let capDirty = null; // 上一帧撕条包围盒（设备像素）
+  const capSeed = Math.random() * 10;
+  // 材质固定折痕（随材质移动，不随帧闪烁）：位置为距卡包左缘的目标像素
+  const capCreases = [];
+  for (let i = 0; i < 8; i++) {
+    capCreases.push({ m: 22 + (i + 0.2 + Math.random() * 0.6) * 27, k: (Math.random() - 0.5) * 0.34, tilt: (Math.random() - 0.5) * 0.9, w: 0.5 + Math.random() * 0.5 });
+  }
+  const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const LIGHT = (() => { const l = Math.hypot(-0.42, -0.5, 0.76); return [-0.42 / l, -0.5 / l, 0.76 / l]; })();
+  const HALF = (() => { const x = LIGHT[0], y = LIGHT[1], z = LIGHT[2] + 1, l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; })();
+
   function drawCurledCap(c, xLeft, yTop, drawW, drawH, tearP, flyT){
     const capH = drawH * V_TEAR;
     const tearY = yTop + capH;
 
-    // 1) 未撕开段（右侧）保持贴合卡包顶部，靠近撕裂前沿微微向上弓起
+    // 1) 未撕开段（右侧）保持贴合卡包顶部
     if (tearP < 0.99 && flyT <= 0.01) {
       const splitX = xLeft + drawW * Math.max(0, tearP);
       c.save();
       c.beginPath();
-      c.rect(splitX - 1, yTop - 8, xLeft + drawW - splitX + 16, capH + 14);
+      c.rect(splitX - 0.5, yTop - 8, xLeft + drawW - splitX + 16, capH + 14);
       c.clip();
-      c.drawImage(baseCanvas, 0, 0, BW, BH, xLeft, yTop, drawW, drawH);
+      c.drawImage(baseCanvas, 0, 0, TW, TH, xLeft, yTop, drawW, drawH);
       c.restore();
     }
 
-    // 2) 已撕开段（左侧 [0 .. tearP]）：优雅向右上方 3D 弧形翻卷，露出闪亮拉丝银内衬，保持完整封条形态！
+    // 清掉上一帧撕条层
+    if (capDirty) {
+      cctx.setTransform(1, 0, 0, 1, 0, 0);
+      cctx.clearRect(capDirty[0], capDirty[1], capDirty[2], capDirty[3]);
+      capDirty = null;
+    }
     if (tearP <= 0.015) return;
-    const segs = 16;
-    const tornW = drawW * Math.min(1, tearP);
-    const hingeX = xLeft + tornW;
     const alpha = Math.max(0, 1 - flyT * 1.15);
     if (alpha <= 0.01) return;
 
     c.save();
-    c.globalAlpha = alpha;
-    // 彻底撕断后整片顶盖带着抛物线与旋转向右上方飞离
     if (flyT > 0.001) {
-      const fpx = xLeft + drawW * 0.65, fpy = tearY - 26;
-      c.translate(fpx + flyT * 125, fpy - flyT * 92 + flyT * flyT * 46);
-      c.rotate(flyT * 0.68);
-      c.scale(1 - flyT * 0.16, 1 - flyT * 0.16);
+      // 彻底撕断后整条撕条带着抛物线与旋转向右上方飞离
+      const fpx = xLeft + drawW * 0.55, fpy = tearY - 30;
+      c.translate(fpx + flyT * 120, fpy - flyT * 96 + flyT * flyT * 50);
+      c.rotate(flyT * 0.62);
+      c.scale(1 - flyT * 0.18, 1 - flyT * 0.18);
       c.translate(-fpx, -fpy);
     }
+    const M = c.getTransform();
 
-    // 预计算平滑 3D 圆柱掀卷脊线（高度克制优雅，绝不超出画布上沿被裁切！）
-    const pts = [];
-    for (let i = 0; i <= segs; i++) {
-      const frac = i / segs; // 0 = 撕裂铰链点，1 = 顶盖最左端拉手处
-      const s = frac * tornW;
-      const liftAngle = Math.min(1.0, s / 108);
-      const px = hingeX - s * (0.80 - 0.14 * liftAngle) + Math.sin(liftAngle * 1.35) * 10;
-      const py = tearY - capH * 0.28 - Math.pow(s, 1.01) * 0.22 - Math.sin(liftAngle * 1.5) * 11;
-      const bandH = capH * (0.76 + 0.16 * Math.cos(liftAngle * 1.1));
-      const sheen = Math.sin(frac * Math.PI * 1.6 + tearP * 3.0);
-      pts.push({ x: px, y: py, h: bandH, frac, sheen });
+    const L = drawW * Math.min(1, tearP);       // 已撕开材质长度
+    const hingeX = xLeft + L;
+    const hD = CAP_SRC_HL / SRC_KY;             // 撕条在屏幕上的高度（含锯齿）
+    const ease = smooth(0, 1, L / drawW);
+    const peelA = 0.18 + 0.14 * ease;           // 剥离翘起角（朝观者）
+    const rollR = 14 + 4 * (1 - ease);          // 自由端卷曲半径（舒展自然不打结）
+    const rollLen = Math.min(L * 0.36, 52);     // 参与卷曲的长度
+    const tauMax = 0.85 + 1.25 * smooth(18, 175, L); // 沿长度的扭转角：红色外皮平滑翻成银色内衬
+    const beta = 0.08 + 0.11 * ease;            // 整条向左上方抬起
+    const cosB = Math.cos(beta), sinB = Math.sin(beta);
+    const pivX = hingeX, pivY = tearY;
+    const DS = 3;
+    const N = Math.max(2, Math.ceil(L / DS));
+    const ds = L / N;
+
+    // 中心线积分（局部坐标：X 向右、Z 朝向观者）
+    const pts = new Array(N + 1);
+    let X = 0, Z = 0, roll = 0, creaseAcc = 0, ci = 0;
+    const crease = capCreases.slice().sort((p, q) => (hingeX - p.m - xLeft) - (hingeX - q.m - xLeft));
+    for (let i = 0; i <= N; i++) {
+      const sArc = i * ds;
+      const mat = L - sArc;                     // 材质坐标（距卡包左缘）
+      while (ci < crease.length && crease[ci].m >= mat) {
+        if (crease[ci].m <= L) creaseAcc += crease[ci].k;
+        ci++;
+      }
+      const alphaA = peelA * smooth(0, 18, sArc) - roll + creaseAcc * smooth(0, 24, sArc)
+        + 0.05 * Math.sin(sArc * 0.085 + capSeed) * smooth(0, 30, sArc);
+      const droop = 1.3 * Math.sin(sArc * 0.045 + capSeed) * smooth(0, 40, sArc);
+      const tau = -tauMax * smooth(6, Math.max(30, L * 0.8), sArc) - 0.12 * Math.sin(sArc * 0.06 + capSeed) * smooth(0, 50, sArc);
+      pts[i] = { X, Z, a: alphaA, s: sArc, mat, dy: droop, tau };
+      // 自由端卷曲曲率（逐步收紧）
+      const kr = smooth(L - rollLen, L - rollLen * 0.25, sArc + ds * 0.5) / rollR;
+      roll += kr * ds;
+      X += -Math.cos(alphaA) * ds;
+      Z += Math.sin(alphaA) * ds;
     }
 
-    // 预计算整片顶盖上下边缘点列，整体路径填充（彻底消除 16 段拼接黑横纹，丝滑金属整片！）
-    const topPts = [], botPts = [];
-    for (let i = 0; i <= segs; i++) {
-      const pPrev = pts[Math.max(0, i - 1)], pNext = pts[Math.min(segs, i + 1)];
-      const ang = Math.atan2(pNext.y - pPrev.y, pNext.x - pPrev.x);
-      const nx = -Math.sin(ang), ny = Math.cos(ang);
-      const hh = pts[i].h * 0.50;
-      topPts.push({ x: pts[i].x - nx * hh, y: pts[i].y - ny * hh });
-      botPts.push({ x: pts[i].x + nx * hh, y: pts[i].y + ny * hh });
+    // 局部点 → 屏幕（斜二测投影 + 整体抬起）
+    // 带宽方向向量 b：竖直向量绕切线扭转 tau（Rodrigues）
+    const bvec = (p) => { const sa = Math.sin(p.a), ca = Math.cos(p.a), st = Math.sin(p.tau), ct = Math.cos(p.tau); return [-sa * st, ct, -ca * st]; };
+    const proj = (p, Y) => {
+      const bw = smooth(0, 34, p.s);
+      const b = bvec(p), yc = Y - hD * 0.5;
+      const X3 = p.X + b[0] * yc, Y3 = hD * 0.5 + b[1] * yc, Z3 = p.Z + b[2] * yc;
+      const lx = X3 + Z3 * 0.1, ly = Y3 + p.dy - Z3 * 0.24;
+      const sx = hingeX + lx, sy = yTop + ly;
+      const dx = sx - pivX, dy = sy - pivY;
+      const cb = 1 + (cosB - 1) * bw, sb = sinB * bw;
+      return [pivX + dx * cb - dy * sb, pivY + dx * sb + dy * cb];
+    };
+
+    // 组装四顶点扭曲切片并按深度排序（远 → 近），相邻切片严格共享边缘彻底消除折扇裂片
+    const slices = [];
+    const srcPerPx = TW / drawW;
+    for (let i = 0; i < N; i++) {
+      const pa = pts[i], pb = pts[i + 1];
+      if (pb.mat < padX * drawW / BW - 2) continue; // 透明留白段
+      const TL = proj(pb, 0), TR = proj(pa, 0), BL = proj(pb, hD), BR = proj(pa, hD);
+      const ex = [TR[0] - TL[0], TR[1] - TL[1]], ey = [BL[0] - TL[0], BL[1] - TL[1]];
+      const front = ex[0] * ey[1] - ex[1] * ey[0] >= 0;
+      const am = (pa.a + pb.a) * 0.5;
+      // 光照用法线附加材质级微褶皱扰动
+      const wob = 0.15 * Math.sin(pb.mat * 0.23 + capSeed) + 0.08 * Math.sin(pb.mat * 0.61 + capSeed * 2.1);
+      const al = am + wob, tm = (pa.tau + pb.tau) * 0.5 + wob * 0.5;
+      const tx = -Math.cos(al), tz = Math.sin(al);
+      const bb = bvec({ a: al, tau: tm });
+      // 正面法线 n = b × t
+      let nx = bb[1] * tz, ny = bb[2] * tx - bb[0] * tz, nz = -bb[1] * tx;
+      if (!front) { nx = -nx; ny = -ny; nz = -nz; }
+      const diff = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+      const spec = Math.pow(Math.max(0, nx * HALF[0] + ny * HALF[1] + nz * HALF[2]), front ? 22 : 38);
+      const inRoll = smooth(L - rollLen, L - rollLen * 0.5, pb.s);
+      let dark, lite;
+      if (front) {
+        dark = Math.max(0, Math.min(0.72, 0.86 - diff * 1.05));
+        lite = Math.min(0.55, spec * 0.5);
+      } else {
+        dark = Math.max(0, Math.min(0.66, 0.66 - diff * 0.82 + inRoll * 0.16));
+        lite = Math.min(0.9, spec * 0.85 + 0.08 * (0.5 + 0.5 * Math.sin(pb.mat * 0.11 + am * 2.0)));
+      }
+      const sxA = Math.max(0, pb.mat * srcPerPx);
+      const sxB = Math.min(TW, pa.mat * srcPerPx);
+      if (sxB - sxA < 0.2) continue;
+      slices.push({ z: (pa.Z + pb.Z) * 0.5, TL, TR, BL, BR, sxA, sxB, front, dark, lite, s: pb.s });
+    }
+    slices.sort((p, q) => p.z - q.z);
+
+    // 精确双三角形仿射贴图（微扩 0.45px 消除抗锯齿接缝，共享顶点零折扇裂片）
+    function drawTexturedTri(img, x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2, darkA, liteA){
+      const denom = (u1 - u0) * (v2 - v0) - (u2 - u0) * (v1 - v0);
+      if (Math.abs(denom) < 1e-4) return;
+      const cxT = (x0 + x1 + x2) / 3, cyT = (y0 + y1 + y2) / 3;
+      const expPt = (px, py) => {
+        const dx = px - cxT, dy = py - cyT, l = Math.hypot(dx, dy) || 1;
+        return [px + dx / l * 0.45, py + dy / l * 0.45];
+      };
+      const e0 = expPt(x0, y0), e1 = expPt(x1, y1), e2 = expPt(x2, y2);
+      const a = ((x1 - x0) * (v2 - v0) - (x2 - x0) * (v1 - v0)) / denom;
+      const b = ((y1 - y0) * (v2 - v0) - (y2 - y0) * (v1 - v0)) / denom;
+      const cc = ((x2 - x0) * (u1 - u0) - (x1 - x0) * (u2 - u0)) / denom;
+      const dd = ((y2 - y0) * (u1 - u0) - (y1 - y0) * (u2 - u0)) / denom;
+      const e = x0 - a * u0 - cc * v0;
+      const f = y0 - b * u0 - dd * v0;
+      cctx.save();
+      cctx.beginPath();
+      cctx.moveTo(e0[0], e0[1]); cctx.lineTo(e1[0], e1[1]); cctx.lineTo(e2[0], e2[1]);
+      cctx.closePath();
+      cctx.clip();
+      cctx.transform(a, b, cc, dd, e, f);
+      const su0 = Math.max(0, Math.floor(Math.min(u0, u1, u2)) - 1);
+      const su1 = Math.min(TW, Math.ceil(Math.max(u0, u1, u2)) + 1);
+      const sw = Math.max(1, su1 - su0);
+      cctx.drawImage(img, su0, 0, sw, CAP_SRC_H, su0, 0, sw, CAP_SRC_H);
+      if (darkA > 0.01) { cctx.globalAlpha = darkA; cctx.drawImage(capDark, su0, 0, sw, CAP_SRC_H, su0, 0, sw, CAP_SRC_H); }
+      if (liteA > 0.01) { cctx.globalAlpha = liteA; cctx.drawImage(capLite, su0, 0, sw, CAP_SRC_H, su0, 0, sw, CAP_SRC_H); }
+      cctx.restore();
     }
 
-    // 柔和投在袋口上的投影
-    c.save();
-    c.beginPath();
-    topPts.forEach((p, i) => i === 0 ? c.moveTo(p.x + 2, p.y + 8) : c.lineTo(p.x + 2, p.y + 8));
-    for (let i = segs; i >= 0; i--) c.lineTo(botPts[i].x + 2, botPts[i].y + 8);
-    c.closePath();
-    c.fillStyle = 'rgba(0,0,0,0.34)';
-    c.fill();
+    // 在离屏层按设备像素逐片双三角形无缝贴图
+    cctx.setTransform(M.a, M.b, M.c, M.d, M.e, M.f);
+    let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+    for (const sl of slices) {
+      const img = sl.front ? capFront : capBack;
+      const { TL, TR, BL, BR, sxA, sxB, dark, lite } = sl;
+      drawTexturedTri(img, TL[0], TL[1], TR[0], TR[1], BR[0], BR[1], sxA, 0, sxB, 0, sxB, CAP_SRC_H, dark, lite);
+      drawTexturedTri(img, TL[0], TL[1], BR[0], BR[1], BL[0], BL[1], sxA, 0, sxB, CAP_SRC_H, sxA, CAP_SRC_H, dark, lite);
+      const pts4 = [TL, TR, BL, BR];
+      for (let q = 0; q < 4; q++) {
+        const px = M.a * pts4[q][0] + M.c * pts4[q][1] + M.e, py = M.b * pts4[q][0] + M.d * pts4[q][1] + M.f;
+        if (px < minX) minX = px; if (px > maxX) maxX = px;
+        if (py < minY) minY = py; if (py > maxY) maxY = py;
+      }
+    }
+
+    // 材质折痕：亮暗双线（仅在未卷曲段，source-atop 只落在撕条像素上）
+    cctx.globalCompositeOperation = 'source-atop';
+    const ptAt = (mat) => {
+      const sArc = L - mat;
+      const i = Math.max(0, Math.min(N - 1, Math.floor(sArc / ds)));
+      const f = Math.max(0, Math.min(1, sArc / ds - i));
+      const p = pts[i], q = pts[i + 1];
+      return { X: p.X + (q.X - p.X) * f, Z: p.Z + (q.Z - p.Z) * f, dy: p.dy + (q.dy - p.dy) * f, s: sArc, a: p.a + (q.a - p.a) * f, tau: p.tau + (q.tau - p.tau) * f };
+    };
+    for (const cr of capCreases) {
+      const sArc = L - cr.m;
+      if (cr.m > L - 6 || sArc > L - rollLen * 0.9 - 4 || cr.m < padX + 6) continue;
+      const off = cr.tilt * hD * 0.5;
+      const pTop = ptAt(Math.min(L, cr.m + off)), pBot = ptAt(Math.max(0, cr.m - off));
+      const A = proj(pTop, 1), B = proj(pBot, hD - 2);
+      cctx.lineWidth = 0.7;
+      cctx.strokeStyle = 'rgba(255,250,244,' + (0.32 * cr.w).toFixed(3) + ')';
+      cctx.beginPath(); cctx.moveTo(A[0], A[1]); cctx.lineTo(B[0], B[1]); cctx.stroke();
+      cctx.strokeStyle = 'rgba(10,2,6,' + (0.34 * cr.w).toFixed(3) + ')';
+      cctx.beginPath(); cctx.moveTo(A[0] + 0.9, A[1]); cctx.lineTo(B[0] + 0.9, B[1]); cctx.stroke();
+    }
+    cctx.globalCompositeOperation = 'source-over';
     c.restore();
 
-    // 整片拉丝银内衬金属渐变填充（无拼接横纹！）
-    const p0 = pts[0], pEnd = pts[segs];
-    const ribbonG = c.createLinearGradient(p0.x, p0.y - 24, pEnd.x, pEnd.y + 24);
-    ribbonG.addColorStop(0, '#eef4fb');
-    ribbonG.addColorStop(0.24, '#ffffff');
-    ribbonG.addColorStop(0.48, '#95a3b6');
-    ribbonG.addColorStop(0.74, '#e6edf6');
-    ribbonG.addColorStop(1, '#b8c4d4');
-    c.beginPath();
-    topPts.forEach((p, i) => i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y));
-    for (let i = segs; i >= 0; i--) c.lineTo(botPts[i].x, botPts[i].y);
-    c.closePath();
-    c.fillStyle = ribbonG;
-    c.fill();
+    if (maxX <= minX) return;
+    const pad = 3;
+    const bx = Math.max(0, Math.floor(minX) - pad), by = Math.max(0, Math.floor(minY) - pad);
+    const bw = Math.min(capCanvas.width, Math.ceil(maxX) + pad) - bx, bh = Math.min(capCanvas.height, Math.ceil(maxY) + pad) - by;
+    if (bw <= 0 || bh <= 0) return;
+    capDirty = [bx, by, bw, bh];
 
-    // 整片圆柱折弯柔和高光脊 + 上下金属切边
+    // 合成到主画布：带柔和落影，只处理包围盒区域
     c.save();
-    c.clip();
-    const midHi = c.createLinearGradient(topPts[0].x, topPts[0].y, botPts[0].x, botPts[0].y);
-    midHi.addColorStop(0, 'rgba(255,255,255,0.52)');
-    midHi.addColorStop(0.32, 'rgba(255,255,255,0.08)');
-    midHi.addColorStop(0.58, 'rgba(18,24,34,0.22)');
-    midHi.addColorStop(1, 'rgba(255,255,255,0.42)');
-    c.fillStyle = midHi;
-    c.fillRect(0, 0, W_CSS, H_CSS);
-    c.restore();
-
-    c.strokeStyle = 'rgba(255,255,255,0.86)'; c.lineWidth = 1.25;
-    c.beginPath(); topPts.forEach((p, i) => i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)); c.stroke();
-    c.strokeStyle = 'rgba(62,72,88,0.55)'; c.lineWidth = 0.9;
-    c.beginPath(); botPts.forEach((p, i) => i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)); c.stroke();
-
-    // 顶盖最左端保留精致红色拉手小标，明确指向被撕下的封条起点
-    const tip = pts[segs];
-    const prev = pts[segs - 1];
-    const tipAng = Math.atan2(tip.y - prev.y, tip.x - prev.x);
-    c.save();
-    c.translate(tip.x, tip.y);
-    c.rotate(tipAng + Math.PI);
-    const tabG = c.createLinearGradient(-8, -9, 8, 9);
-    tabG.addColorStop(0, '#ff6478'); tabG.addColorStop(0.55, '#b80f2c'); tabG.addColorStop(1, '#580614');
-    c.fillStyle = tabG; c.strokeStyle = 'rgba(255,226,184,0.92)'; c.lineWidth = 1.1;
-    c.beginPath(); c.roundRect(-8, -9, 16, 18, 4); c.fill(); c.stroke();
-    c.fillStyle = '#fff6dc';
-    c.beginPath(); c.moveTo(-2, -4); c.lineTo(4, 0); c.lineTo(-2, 4); c.closePath(); c.fill();
-    c.restore();
-
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = alpha;
+    c.shadowColor = 'rgba(0,0,0,0.5)';
+    c.shadowBlur = 7 * dpr;
+    c.shadowOffsetX = 1.2 * dpr;
+    c.shadowOffsetY = 4.5 * dpr;
+    c.drawImage(capCanvas, bx, by, bw, bh, bx, by, bw, bh);
     c.restore();
   }
 
@@ -2780,10 +3049,9 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
 
     // 柔和鼓包背光与立体悬空影
     ctx.save();
-    ctx.shadowColor = 'rgba(0,0,0,0.82)';
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetX = -state.ry * 18;
-    ctx.shadowOffsetY = 18;
+    // 预烘焙柔和投影（替代逐帧 shadowBlur，3x 屏依旧 60fps）
+    ctx.drawImage(shadowCanvas, xLeft - SHADOW_M * drawW / BW - state.ry * 9, yTop - SHADOW_M * drawH / BH + 9,
+      (BW + SHADOW_M * 2) * drawW / BW, (BH + SHADOW_M * 2) * drawH / BH);
 
     // 1) 先画撕开缝隙中的【立体铝箔内腔 + 袋内全息闪卡叠层】
     drawTornCavityAndCards(ctx, xLeft, yTop, drawW, drawH, state.tear, t);
@@ -2808,7 +3076,7 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
       ctx.closePath();
       ctx.clip();
     }
-    ctx.drawImage(baseCanvas, 0, 0, BW, BH, xLeft, yTop, drawW, drawH);
+    ctx.drawImage(baseCanvas, 0, 0, TW, TH, xLeft, yTop, drawW, drawH);
 
     // 3) 随 3D 摇包倾角实时在鼓包弧面上流动的动态柱面金属高光 + 全息微流光（仅裁剪在卡包轮廓内！）
     ctx.save();
@@ -2833,7 +3101,7 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
     // 3.5) 亮银锯齿撕口断面置顶于袋口下沿
     drawSilverTearEdge(ctx, xLeft, yTop, drawW, drawH, state.tear);
 
-    // 4) 绘制【整片平滑翻卷 3D 铝箔顶盖】
+    // 4) 绘制【真实铝箔撕条：外红内银 3D 剥离卷曲】
     drawCurledCap(ctx, xLeft, yTop, drawW, drawH, state.tear, state.fly);
 
     ctx.restore();
@@ -9004,7 +9272,7 @@ if (qs.has('demo')) {
   let demoKind = qs.get('demo') === 'ref' ? 'ref' : 'baji';
   function renderDemo(){
     app.innerHTML =
-      '<h1>撕包手感预览 · v5.8.2</h1>' +
+      '<h1>撕包手感预览 · v5.8.4</h1>' +
       '<div class="store">纯前端演示 · 不消耗次数 · 不写数据库</div>' +
       '<div style="display:flex;gap:8px;margin-bottom:8px">' +
         '<button class="refBtn' + (demoKind==='baji'?'':' outline') + '" id="dmBaji" style="flex:1">吧唧卡包（隐藏+普通）</button>' +
@@ -9067,5 +9335,5 @@ else if (npcFromUrl && storeOf(npcFromUrl)) {
 else if (qs.get('admin')) homeView('stats');
 else homeView('npc');
 </script>
-<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.8.2</div></body>
+<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.8.4</div></body>
 </html>
