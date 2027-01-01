@@ -8613,7 +8613,53 @@ function mountSupervisorVisit(host, key, role) {
   return dispose;
 }
 
-if (qs.has('visitTest')) mountTestPlayer(app,qs.get('visitTest'));
+if (qs.has('demo')) {
+  let demoKind = qs.get('demo') === 'ref' ? 'ref' : 'baji';
+  function renderDemo(){
+    app.innerHTML =
+      '<h1>撕包手感预览 · v5.7.3</h1>' +
+      '<div class="store">纯前端演示 · 不消耗次数 · 不写数据库</div>' +
+      '<div style="display:flex;gap:8px;margin-bottom:8px">' +
+        '<button class="refBtn' + (demoKind==='baji'?'':' outline') + '" id="dmBaji" style="flex:1">吧唧卡包（隐藏+普通）</button>' +
+        '<button class="refBtn gold' + (demoKind==='ref'?'':' outline') + '" id="dmRef" style="flex:1">带客卡包（一等+二等）</button>' +
+      '</div>' +
+      '<div id="demoPackSlot"></div>' +
+      '<div class="hint" style="text-align:center">提示：向右撕到一半松手可测弹性回弹；打开手机铃声可听实时合成铝箔脆响。</div>';
+    document.getElementById('dmBaji').onclick = () => { demoKind = 'baji'; renderDemo(); };
+    document.getElementById('dmRef').onclick = () => { demoKind = 'ref'; renderDemo(); };
+    const slot = document.getElementById('demoPackSlot');
+    if (demoKind === 'baji') {
+      const draws = [
+        { prize: 'hidden', style: 'H001', theme: '秘密逃联盟', redeem: 'DEMO88' },
+        { prize: 'normal', style: 'N001', theme: '秘密逃联盟', redeem: 'DEMO12' }
+      ];
+      mountPackStage(slot, {
+        cardCount: 2, packLabel: '2 张吧唧卡（演示）', guideText: '按住封口向右撕（半撕松手可回弹）', dexMode: 'none',
+        onRip: async () => ({
+          ok: true, draws, dexMode: 'none', hasGodPack: true,
+          cards: draws.map(sessionCard),
+          summaryHtml: '<div class="refBox" style="text-align:center"><h2>演示拆包完成</h2><button class="refBtn" id="dmAgain" style="width:100%;margin-top:8px">再来一包</button></div>',
+          onSummaryMounted: (el, apiObj) => { const b = el.querySelector('#dmAgain'); if (b) b.onclick = () => apiObj.reset(); }
+        })
+      });
+    } else {
+      mountPackStage(slot, {
+        cardCount: 2, packLabel: '2 张带客卡（演示）', guideText: '按住封口向右撕（半撕松手可回弹）', dexMode: 'none',
+        onRip: async () => ({
+          ok: true, dexMode: 'none', hasGodPack: true,
+          cards: [
+            { rarity: 'gold', isGod: true, godLabel: '★ 欧皇降临 · 一等奖 ★', frontHtml: '<div class="foilPattern"></div><div class="foilRainbow"></div><div class="foilGlare"></div><div class="cfFrame"></div><div class="cfCornerGlow"></div><div class="cfHeader"><img class="cfMiniLogo" src="' + LOGO_DATA_URI + '" alt=""><span class="cfSerial">DEMO · 1/2</span></div><div class="cfBody"><div class="cfIconWrap"><div class="bajiPin v-hidden"><div class="bajiPinFace"><img class="bajiPinLogo" src="' + LOGO_DATA_URI + '" alt=""><div class="bajiPinDome"></div><div class="bajiPinHolo"></div></div></div></div><div class="cfRevealHead"><div class="cfTitle">一等奖</div><div class="cfDesc">现金大奖</div></div><div class="cfRevealTail"><div class="cfCodeBox"><div class="cfCodeLab">核销码</div><div class="cfCodeVal">888866</div></div></div></div><div class="cfFooter">SECRET ESCAPE · FOIL</div>' },
+            { rarity: 'purple', isGod: false, frontHtml: '<div class="foilPattern"></div><div class="foilRainbow"></div><div class="foilGlare"></div><div class="cfFrame"></div><div class="cfCornerGlow"></div><div class="cfHeader"><img class="cfMiniLogo" src="' + LOGO_DATA_URI + '" alt=""><span class="cfSerial">DEMO · 2/2</span></div><div class="cfBody"><div class="cfIconWrap"><div class="bajiPin v-second"><div class="bajiPinFace"><img class="bajiPinLogo" src="' + LOGO_DATA_URI + '" alt=""><div class="bajiPinDome"></div></div></div></div><div class="cfRevealHead"><div class="cfTitle">二等奖</div><div class="cfDesc">半价体验券</div></div><div class="cfRevealTail"><div class="cfNote">高光炫彩不糊字演示</div></div></div><div class="cfFooter">SECRET ESCAPE · FOIL</div>' }
+          ],
+          summaryHtml: '<div class="refBox" style="text-align:center"><h2>带客演示完成</h2><button class="refBtn gold" id="dmAgain" style="width:100%;margin-top:8px">再来一包</button></div>',
+          onSummaryMounted: (el, apiObj) => { const b = el.querySelector('#dmAgain'); if (b) b.onclick = () => apiObj.reset(); }
+        })
+      });
+    }
+  }
+  renderDemo();
+}
+else if (qs.has('visitTest')) mountTestPlayer(app,qs.get('visitTest'));
 else if (qs.has('supVisit')) visitSupervisorEntry();
 else if (qs.has('visit')) visitPlayer(qs.get('visit'));
 else if (qs.get('testdraw')) testPreviewPlayer(qs.get('testdraw'));
