@@ -6,8 +6,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-/* v5.7.2 cache-bust: force fresh URL once per version, preserve all params/hash */
-(function(){try{var V='572';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
+/* v5.7.3 cache-bust: force fresh URL once per version, preserve all params/hash */
+(function(){try{var V='573';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>吧唧抽奖 · 秘密逃联盟</title>
@@ -201,7 +201,10 @@
   .packStage::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:1; background:radial-gradient(rgba(255,62,88,.11) 1.1px,transparent 1.1px); background-size:8px 8px; mask-image:radial-gradient(ellipse 92% 72% at 50% 50%,transparent 48%,#000 100%); -webkit-mask-image:radial-gradient(ellipse 92% 72% at 50% 50%,transparent 48%,#000 100%); }
   .packStage.isPeeking { padding:10px 10px 12px; min-height:0; }
   .packStage.isPaused .packBody::after, .packStage.isPaused .tearTab, .packStage.isPaused .tearSwipeDot, .packStage.isPaused .tearChevrons span { animation-play-state:paused !important; }
-  .packStage::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 18%,rgba(255,68,92,.14),transparent 54%), radial-gradient(circle at 50% 86%,rgba(255,190,110,.08),transparent 46%); pointer-events:none; z-index:1; }
+  .packStage::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 18%,rgba(255,68,92,calc(.14 + var(--tear-glow,0) * .22)),transparent 56%), radial-gradient(circle at 50% 86%,rgba(255,190,110,calc(.08 + var(--tear-glow,0) * .16)),transparent 48%); pointer-events:none; z-index:1; transition:opacity .18s ease; }
+  .packSoundBtn { position:absolute; top:10px; right:10px; z-index:27; width:30px; height:30px; border-radius:99px; border:1px solid rgba(255,210,185,.28); background:rgba(16,8,12,.68); color:#ffe4cc; font-size:14px; line-height:1; display:inline-flex; align-items:center; justify-content:center; padding:0; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  .packSoundBtn:active { transform:scale(.92); }
+  .packSoundBtn.muted { opacity:.52; color:#bfa4aa; }
   .packFx { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:25; }
   .godBanner { position:absolute; top:14px; left:50%; transform:translateX(-50%) scale(.7); z-index:28; padding:7px 22px; border-radius:99px; background:linear-gradient(120deg,#6e4304,#ffd700 45%,#fff5be 55%,#c47a08); color:#241100; font-size:18px; font-weight:900; letter-spacing:5px; box-shadow:0 0 32px rgba(255,215,0,.88), 0 6px 20px rgba(0,0,0,.65); opacity:0; pointer-events:none; white-space:nowrap; }
   .godBanner.show { animation:godPop .95s cubic-bezier(.18,1.25,.32,1) forwards; }
@@ -212,8 +215,8 @@
   .packShell.pulling { transition:none; }
   .packShell.burst { transform:scale(1.08) translateY(20px); opacity:0; pointer-events:none; }
   .packShell.reject { animation:packReject .42s cubic-bezier(.22,1.2,.36,1); }
-  .packBody { position:relative; width:100%; height:100%; border-radius:11px; overflow:hidden; background:linear-gradient(100deg,#0f0609 0%,#2d0912 14%,#590d1e 31%,#24080f 52%,#6a1024 72%,#1e070d 89%,#0b0508 100%); border:1px solid rgba(255,135,150,.48); box-shadow:0 24px 36px rgba(0,0,0,.72), inset 0 0 28px rgba(0,0,0,.78), inset 18px 0 24px rgba(255,95,120,.16), inset -18px 0 26px rgba(0,0,0,.64), inset 0 2px 3px rgba(255,220,224,.34); }
-  .packBody::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(255,255,255,.14) 0%,transparent 12%,rgba(255,120,140,.14) 30%,rgba(255,235,238,.12) 38%,transparent 52%,rgba(0,0,0,.38) 84%,rgba(255,110,130,.12) 100%), repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px); pointer-events:none; z-index:2; }
+  .packBody { position:relative; width:100%; height:100%; border-radius:11px; overflow:hidden; background:linear-gradient(100deg,#0f0609 0%,#2d0912 14%,#590d1e 31%,#24080f 52%,#6a1024 72%,#1e070d 89%,#0b0508 100%); border:1px solid rgba(255,165,150,calc(.48 + var(--tear-glow,0) * .42)); box-shadow:0 24px 36px rgba(0,0,0,.72), 0 0 calc(10px + var(--tear-glow,0) * 30px) rgba(255,148,116,calc(.08 + var(--tear-glow,0) * .46)), inset 0 0 28px rgba(0,0,0,.78), inset 18px 0 24px rgba(255,95,120,.16), inset -18px 0 26px rgba(0,0,0,.64), inset 0 2px 3px rgba(255,228,224,.42), inset 0 -1px 0 rgba(255,190,170,.22); }
+  .packBody::before { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(255,255,255,.16) 0%,transparent 12%,rgba(255,120,140,.14) 30%,rgba(255,235,238,.14) 38%,transparent 52%,rgba(0,0,0,.38) 84%,rgba(255,110,130,.12) 100%), repeating-linear-gradient(135deg,rgba(255,255,255,.024) 0 1px,transparent 1px 4px), repeating-linear-gradient(45deg,rgba(255,215,170,.018) 0 1px,transparent 1px 7px); pointer-events:none; z-index:2; }
   .packBody::after { content:""; position:absolute; inset:-15%; background:linear-gradient(114deg,transparent 24%,rgba(255,255,255,.07) 36%,rgba(255,95,125,.24) 44%,rgba(255,228,175,.32) 49%,rgba(90,225,255,.22) 54%,transparent 66%); background-size:230% 230%; animation:holoSweep 3.6s ease-in-out infinite; mix-blend-mode:screen; pointer-events:none; z-index:3; }
   .packRipple { position:absolute; top:38px; left:0; right:0; height:64px; z-index:3; pointer-events:none; opacity:0; background:repeating-linear-gradient(108deg,transparent 0 10px,rgba(255,230,235,.22) 12px 15px,rgba(0,0,0,.36) 16px 21px,transparent 22px 30px); mix-blend-mode:overlay; transform-origin:left top; will-change:transform,opacity; }
   .packCrimpTop, .packCrimpBot { position:absolute; left:0; right:0; height:24px; z-index:4; background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,rgba(0,0,0,.55) 2px 5px), linear-gradient(180deg,#44111c,#18070c); border-bottom:1px solid rgba(255,155,170,.32); }
@@ -352,9 +355,10 @@
     --pin-accent:rgba(226,236,248,.4);
   }
 
-  .foilPattern { position:absolute; inset:0; z-index:1; pointer-events:none; opacity:calc(var(--foil-int,.5) * .45); background:repeating-linear-gradient(60deg,rgba(255,255,255,.06) 0 1px,transparent 1px 7px), repeating-linear-gradient(-60deg,rgba(255,255,255,.05) 0 1px,transparent 1px 7px); }
-  .foilRainbow { position:absolute; inset:-45%; z-index:2; pointer-events:none; background:linear-gradient(118deg,transparent 18%,rgba(255,60,95,.36) 32%,rgba(255,215,90,.5) 42%,rgba(70,245,255,.44) 52%,rgba(195,120,255,.44) 62%,transparent 78%); transform:translate3d(calc(var(--mx-n,0) * 32%),calc(var(--my-n,0) * 18%),0) rotate(calc(var(--mx-n,0) * 14deg)); opacity:calc(var(--foil-int,.55) * .9); mix-blend-mode:color-dodge; will-change:transform,opacity; animation:foilDrift 3.4s ease-in-out infinite; transition:opacity .4s ease; }
-  .foilGlare { position:absolute; inset:0; z-index:3; pointer-events:none; background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.54) 0%,rgba(255,255,255,.15) 24%,transparent 58%); opacity:calc(var(--foil-int,.55) * .92); mix-blend-mode:screen; transition:opacity .4s ease; }
+  .foilPattern { position:absolute; inset:0; z-index:1; pointer-events:none; opacity:calc(var(--foil-int,.5) * .42); background:repeating-linear-gradient(60deg,rgba(255,255,255,.055) 0 1px,transparent 1px 7px), repeating-linear-gradient(-60deg,rgba(255,255,255,.045) 0 1px,transparent 1px 7px); }
+  /* v5.7.3: 全息炫彩边缘饱满、中心文字带柔化遮罩，确保高光炫彩绝不糊住文字与核销码 */
+  .foilRainbow { position:absolute; inset:-45%; z-index:2; pointer-events:none; background:linear-gradient(118deg,transparent 18%,rgba(255,60,95,.34) 32%,rgba(255,215,90,.46) 42%,rgba(70,245,255,.4) 52%,rgba(195,120,255,.4) 62%,transparent 78%); transform:translate3d(calc(var(--mx-n,0) * 32%),calc(var(--my-n,0) * 18%),0) rotate(calc(var(--mx-n,0) * 14deg)); opacity:calc(var(--foil-int,.55) * .84); mix-blend-mode:color-dodge; will-change:transform,opacity; animation:foilDrift 3.4s ease-in-out infinite; transition:opacity .4s ease; mask-image:radial-gradient(ellipse 68% 46% at 50% 56%,rgba(0,0,0,.28) 0%,rgba(0,0,0,.62) 58%,#000 100%); -webkit-mask-image:radial-gradient(ellipse 68% 46% at 50% 56%,rgba(0,0,0,.28) 0%,rgba(0,0,0,.62) 58%,#000 100%); }
+  .foilGlare { position:absolute; inset:0; z-index:3; pointer-events:none; background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.48) 0%,rgba(255,255,255,.12) 24%,transparent 58%); opacity:calc(var(--foil-int,.55) * .84); mix-blend-mode:screen; transition:opacity .4s ease; mask-image:radial-gradient(ellipse 64% 42% at 50% 58%,rgba(0,0,0,.32) 0%,rgba(0,0,0,.78) 65%,#000 100%); -webkit-mask-image:radial-gradient(ellipse 64% 42% at 50% 58%,rgba(0,0,0,.32) 0%,rgba(0,0,0,.78) 65%,#000 100%); }
   .cfFrame { position:absolute; inset:6px; border-radius:12px; border:1.5px solid var(--frame-line,rgba(255,255,255,.24)); pointer-events:none; z-index:3; }
   .cfFrame::before, .cfFrame::after { content:""; position:absolute; width:14px; height:14px; border-color:var(--rar-color,#fff); border-style:solid; opacity:.88; }
   .cfFrame::before { top:-1.5px; left:-1.5px; border-width:2.5px 0 0 2.5px; border-radius:5px 0 0 0; }
@@ -362,25 +366,26 @@
   /* 顶部局部稀有度边角辉光（眯卡刚拉开 10% 就能看到这抹颜色！） */
   .cfCornerGlow { position:absolute; top:0; left:0; right:0; height:64px; background:linear-gradient(180deg,var(--rar-glow,rgba(255,255,255,.3)),transparent); opacity:.48; pointer-events:none; z-index:1; }
 
-  .cfHeader { position:relative; z-index:4; width:100%; display:flex; align-items:center; justify-content:space-between; padding:1px 4px 0; }
+  /* v5.7.3: 文字与核销码层严格置于扫光层(z-index:5)之上，彻底避免高光糊字 */
+  .cfHeader { position:relative; z-index:7; width:100%; display:flex; align-items:center; justify-content:space-between; padding:1px 4px 0; }
   .cfMiniLogo { height:24px; width:auto; opacity:.94; filter:drop-shadow(0 1px 4px rgba(0,0,0,.85)); }
-  .cfSerial { font-size:10px; letter-spacing:1px; color:rgba(255,235,235,.72); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; }
-  .cfBody { position:relative; z-index:4; width:100%; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 0; }
+  .cfSerial { font-size:10px; letter-spacing:1px; color:rgba(255,235,235,.78); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; text-shadow:0 1px 4px rgba(0,0,0,.85); }
+  .cfBody { position:relative; z-index:7; width:100%; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 0; }
   .cfIcon { width:64px; height:64px; display:flex; align-items:center; justify-content:center; margin-bottom:6px; filter:drop-shadow(0 4px 10px rgba(0,0,0,.68)); }
-  .cfTitle { font-size:26px; font-weight:900; color:var(--rar-color,#fff); line-height:1.2; text-shadow:0 2px 10px rgba(0,0,0,.78); }
-  .cfDesc { font-size:17px; font-weight:900; color:#fff5f3; margin-top:4px; }
-  .cfCodeBox { margin-top:8px; width:100%; padding:7px 6px; border-radius:10px; background:rgba(16,8,4,.82); border:1.5px dashed #ffd700; }
+  .cfTitle { font-size:26px; font-weight:900; color:var(--rar-color,#fff); line-height:1.2; text-shadow:0 2px 12px rgba(0,0,0,.92), 0 0 2px rgba(0,0,0,.9); }
+  .cfDesc { font-size:17px; font-weight:900; color:#fff5f3; margin-top:4px; text-shadow:0 1px 8px rgba(0,0,0,.9); }
+  .cfCodeBox { position:relative; z-index:7; margin-top:8px; width:100%; padding:7px 6px; border-radius:10px; background:rgba(12,6,4,.88); border:1.5px dashed #ffd700; box-shadow:0 4px 14px rgba(0,0,0,.52); }
   .cfCodeLab { font-size:10px; color:#ffe599; letter-spacing:1.2px; }
-  .cfCodeVal { font-size:26px; font-weight:900; letter-spacing:3px; color:#ffd700; margin-top:2px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
-  .cfNote { margin-top:6px; font-size:11.5px; color:#ffd9b8; line-height:1.42; }
-  .cfFooter { position:relative; z-index:4; width:100%; padding-top:5px; border-top:1px solid rgba(255,255,255,.14); font-size:9px; letter-spacing:1.8px; color:rgba(255,220,225,.58); font-weight:700; }
+  .cfCodeVal { font-size:26px; font-weight:900; letter-spacing:3px; color:#ffd700; margin-top:2px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; text-shadow:0 1px 6px rgba(0,0,0,.85); }
+  .cfNote { margin-top:6px; font-size:11.5px; color:#ffd9b8; line-height:1.42; text-shadow:0 1px 6px rgba(0,0,0,.85); }
+  .cfFooter { position:relative; z-index:7; width:100%; padding-top:5px; border-top:1px solid rgba(255,255,255,.16); font-size:9px; letter-spacing:1.8px; color:rgba(255,220,225,.64); font-weight:700; text-shadow:0 1px 4px rgba(0,0,0,.85); }
 
-  /* 顶层统一卡背（所有卡 100% 一模一样：满版碎闪镭射质感 + 秘密逃 logo，光泽跟手流动） */
+  /* 顶层统一卡背（v5.7.3：光学玻璃内折射边缘 + 几何微雕卡背纹路 + 跟手碎闪镭射） */
   .peekCoverClip { position:absolute; inset:0; border-radius:18px; overflow:hidden; z-index:10; pointer-events:none; }
-  .peekBack { position:absolute; inset:0; border-radius:18px; background:radial-gradient(circle at 50% 42%,#3a0b17 0%,#14080d 62%,#080508 100%); border:2px solid #8a3142; box-shadow:inset 0 0 0 1px rgba(255,195,205,.24), inset 0 0 28px rgba(0,0,0,.82); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:18px 14px; transform:translate3d(0,var(--peel-y,0%),0); will-change:transform; overflow:hidden; }
-  .peekBack.spring { transition:transform .34s cubic-bezier(.22,1.2,.36,1); }
+  .peekBack { position:absolute; inset:0; border-radius:18px; background:radial-gradient(circle at 50% 40%,#3e0d1a 0%,#16080e 60%,#080509 100%); border:2px solid #96384b; box-shadow:inset 0 1px 0 rgba(255,230,235,.38), inset 0 -1px 0 rgba(255,190,175,.2), inset 0 0 0 1px rgba(255,195,205,.18), inset 0 0 30px rgba(0,0,0,.84); display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:18px 14px; transform:translate3d(0,var(--peel-y,0%),0); will-change:transform; overflow:hidden; }
+  .peekBack.spring { transition:transform .38s cubic-bezier(.18,1.28,.32,1); }
   .peekBack.finish { transition:transform .28s cubic-bezier(.2,1,.32,1), opacity .28s ease; opacity:0; }
-  /* 满版碎闪镭射微粒纹理层 */
+  /* 满版碎闪镭射微粒 + 几何微雕斜纹纹理层 */
   .peekBackSparkle { position:absolute; inset:0; pointer-events:none; background:
     radial-gradient(1.6px 1.6px at 14% 18%,rgba(255,255,255,.85),transparent),
     radial-gradient(1.4px 1.4px at 38% 12%,rgba(255,190,120,.8),transparent),
@@ -390,10 +395,11 @@
     radial-gradient(1.4px 1.4px at 64% 68%,rgba(255,255,255,.85),transparent),
     radial-gradient(1.7px 1.7px at 46% 84%,rgba(130,220,255,.8),transparent),
     radial-gradient(1.5px 1.5px at 82% 88%,rgba(255,160,180,.8),transparent),
-    repeating-linear-gradient(45deg,rgba(255,95,120,.06) 0 1px,transparent 1px 8px),
-    repeating-linear-gradient(-45deg,rgba(255,215,140,.05) 0 1px,transparent 1px 8px);
-    background-size:90px 90px, 110px 110px, 95px 95px, 120px 120px, 105px 105px, 85px 85px, 115px 115px, 100px 100px, auto, auto;
-    opacity:.75; mix-blend-mode:screen; }
+    repeating-linear-gradient(45deg,rgba(255,115,140,.075) 0 1px,transparent 1px 7px),
+    repeating-linear-gradient(-45deg,rgba(255,215,145,.065) 0 1px,transparent 1px 7px),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);
+    background-size:90px 90px, 110px 110px, 95px 95px, 120px 120px, 105px 105px, 85px 85px, 115px 115px, 100px 100px, auto, auto, auto;
+    opacity:.78; mix-blend-mode:screen; }
   /* 随手指流动的碎闪镭射光泽 */
   .peekBackSheen { position:absolute; inset:-40%; pointer-events:none; background:
     radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.55) 0%,rgba(255,130,165,.28) 22%,rgba(90,225,255,.2) 38%,transparent 62%),
@@ -435,8 +441,8 @@
   .peekCard.revealed.r-gold { animation:revealPopGold .58s var(--spring); }
   @keyframes revealPop { 0%{transform:rotateY(-10deg) scale(.965)} 60%{transform:rotateY(3deg) scale(1.018)} 100%{transform:rotateY(0) scale(1)} }
   @keyframes revealPopGold { 0%{transform:rotateY(-14deg) scale(.945) translateY(4px)} 52%{transform:rotateY(5deg) scale(1.028) translateY(-2px)} 100%{transform:rotateY(0) scale(1)} }
-  .peekFront::after { content:""; position:absolute; inset:-20% -60%; z-index:6; pointer-events:none; opacity:0;
-    background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.34) 50%,transparent 62%); transform:translateX(-70%); mix-blend-mode:screen; }
+  .peekFront::after { content:""; position:absolute; inset:-20% -60%; z-index:5; pointer-events:none; opacity:0;
+    background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.3) 50%,transparent 62%); transform:translateX(-70%); mix-blend-mode:screen; }
   .peekCard.revealed .peekFront::after { animation:revealSweep .8s ease-out .08s; }
   .peekCard.revealed.r-gold .peekFront::after { background:linear-gradient(105deg,transparent 30%,rgba(255,226,140,.55) 47%,rgba(255,255,255,.75) 52%,rgba(255,200,80,.4) 58%,transparent 72%); animation:revealSweep 1.05s ease-out .05s; }
   @keyframes revealSweep { 0%{opacity:0;transform:translateX(-70%)} 25%{opacity:1} 100%{opacity:0;transform:translateX(70%)} }
@@ -507,6 +513,9 @@
   .peekCard.tin.peeking .artCode { border-color:rgba(255,190,200,.28); color:#e7cfd4 }
   .peekCard.tin.peeking .artCode .cfCodeVal { color:#f5e6e9 }
   .peekCard.tin.peeking .artAura, .peekCard.tin.peeking .luxeCorner, .peekCard.tin.peeking .artPrism { opacity:0 !important }
+  .artLabel { position:relative; z-index:7; }
+  .artCode { position:relative; z-index:7; }
+  .artTop { position:relative; z-index:7; }
   .peekCard.tin .artTop, .peekCard.tin .artLabel small, .peekCard.tin .artCode, .peekCard.tin .artCode .cfCodeVal { transition:color .42s ease, background .42s ease, border-color .42s ease, box-shadow .42s ease }
   .peekCard.tin.revealed, .peekCard.tin .peekFront::after { animation:none!important }
   /* 隐藏款典藏四角精雕金属角花 */
@@ -1541,6 +1550,158 @@ const Haptics = (function(){
   };
 })();
 
+// ================= v5.7.3 Web Audio 零外挂实时音效引擎（撕铝箔脆响 / 半撕回弹 / 眯卡 / 揭晓和弦） =================
+const FoilAudio = (function(){
+  const MUTE_KEY = 'baji_sfx_muted';
+  let ctx = null, noiseBuf = null, muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (_) {}
+  let lastTearStep = -1, lastTearTs = 0, lastPeekStep = -1, lastPeekTs = 0;
+
+  function ensureCtx(){
+    if (muted || typeof window === 'undefined') return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!ctx) {
+      try { ctx = new AC(); } catch (_) { return null; }
+    }
+    if (ctx.state === 'suspended') {
+      try { ctx.resume(); } catch (_) {}
+    }
+    if (!noiseBuf && ctx) {
+      const sr = ctx.sampleRate || 44100;
+      const len = Math.floor(sr * 0.45);
+      noiseBuf = ctx.createBuffer(1, len, sr);
+      const data = noiseBuf.getChannelData(0);
+      let prev = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        // 略微高频加权，模拟金属复合铝箔纤维的脆质感
+        data[i] = Math.max(-1, Math.min(1, w - prev * 0.32));
+        prev = w;
+      }
+    }
+    return ctx;
+  }
+
+  function playNoiseBurst(c, dur, freq, q, gainPeak, freqEnd){
+    const now = c.currentTime;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuf;
+    const bp = c.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(freq, now);
+    if (freqEnd) bp.frequency.exponentialRampToValueAtTime(Math.max(200, freqEnd), now + dur);
+    bp.Q.setValueAtTime(q, now);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gainPeak, now + Math.min(0.006, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(bp); bp.connect(g); g.connect(c.destination);
+    const offset = Math.random() * Math.max(0.01, noiseBuf.duration - dur - 0.02);
+    src.start(now, offset, dur + 0.01);
+  }
+
+  return {
+    isMuted(){ return muted; },
+    toggleMute(){
+      muted = !muted;
+      try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (_) {}
+      if (!muted) ensureCtx();
+      return muted;
+    },
+    unlock(){ ensureCtx(); },
+    resetTear(){ lastTearStep = -1; lastTearTs = 0; },
+    resetPeek(){ lastPeekStep = -1; lastPeekTs = 0; },
+    tearStep(progress, vel){
+      const c = ensureCtx();
+      if (!c) return;
+      const step = Math.floor(progress * 16);
+      const nowMs = Date.now();
+      const speed = Math.min(1.6, Math.abs(vel || 0));
+      const minGap = Math.max(28, 62 - speed * 22);
+      if (step === lastTearStep || step <= 0 || nowMs - lastTearTs < minGap) return;
+      lastTearStep = step;
+      lastTearTs = nowMs;
+      // 主铝箔纤维扯断脆响
+      const baseFreq = 2500 + progress * 2100 + (Math.random() - 0.5) * 450;
+      const peak = Math.min(0.24, 0.11 + speed * 0.065 + (step % 3 === 0 ? 0.03 : 0));
+      playNoiseBurst(c, 0.034 + Math.random() * 0.016, baseFreq, 2.8 + Math.random() * 1.4, peak, baseFreq * 1.22);
+      // 叠加极短高频铝箔微噼啪瞬态
+      if (step % 2 === 0) {
+        playNoiseBurst(c, 0.016, 5800 + Math.random() * 1400, 4.2, peak * 0.55);
+      }
+    },
+    springBack(fromP){
+      const c = ensureCtx();
+      if (!c || (fromP || 0) < 0.05) return;
+      const now = c.currentTime;
+      // 1) 铝箔回卷沙沙声（高频快速下扫）
+      playNoiseBurst(c, 0.11, 3400, 2.1, Math.min(0.14, 0.06 + fromP * 0.1), 850);
+      // 2) 软弹性膜轻弹低频 thump
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(168, now);
+      osc.frequency.exponentialRampToValueAtTime(64, now + 0.09);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.11, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+      osc.connect(g); g.connect(c.destination);
+      osc.start(now); osc.stop(now + 0.11);
+    },
+    tearOpen(){
+      const c = ensureCtx();
+      if (!c) return;
+      // 彻底撕断清脆“嘶——咔！”+ 轻微空气泄压
+      playNoiseBurst(c, 0.085, 3200, 1.9, 0.24, 6200);
+      setTimeout(() => {
+        const c2 = ensureCtx();
+        if (c2) playNoiseBurst(c2, 0.11, 5200, 1.5, 0.15, 1900);
+      }, 36);
+    },
+    peekSlide(p){
+      const c = ensureCtx();
+      if (!c) return;
+      const step = Math.floor(p * 10);
+      const nowMs = Date.now();
+      if (step === lastPeekStep || step <= 0 || nowMs - lastPeekTs < 65) return;
+      lastPeekStep = step; lastPeekTs = nowMs;
+      playNoiseBurst(c, 0.026, 1750 + p * 850, 2.4, 0.045, 1200);
+    },
+    peekSpring(){
+      const c = ensureCtx();
+      if (!c) return;
+      playNoiseBurst(c, 0.07, 2100, 2.2, 0.055, 780);
+    },
+    reveal(rarity, isGod){
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const notes = isGod || rarity === 'gold'
+        ? [523.25, 659.25, 783.99, 1046.5]
+        : rarity === 'purple'
+        ? [440, 554.37, 659.25]
+        : rarity === 'blue'
+        ? [392, 523.25]
+        : [349.23, 440];
+      notes.forEach((freq, idx) => {
+        const t0 = now + idx * 0.048;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = isGod || rarity === 'gold' ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, t0);
+        const peak = isGod || rarity === 'gold' ? 0.11 : 0.07;
+        const dur = isGod || rarity === 'gold' ? 0.62 : 0.34;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(peak, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.02);
+      });
+    }
+  };
+})();
+
 const RARITY_CFG = {
   gold:   { main:'#ffd700', sub:'#ff9900', glow:'rgba(255,205,30,.92)', beamW:120, count:104, star:true },
   purple: { main:'#cf8bff', sub:'#8b2eff', glow:'rgba(186,90,255,.85)', beamW:88,  count:68,  star:false },
@@ -1944,6 +2105,7 @@ function mountPackStage(container, opts){
     container.innerHTML =
       '<div class="packStage">' +
         '<canvas class="packFx"></canvas>' +
+        '<button type="button" class="packSoundBtn' + (FoilAudio.isMuted() ? ' muted' : '') + '" aria-label="切换拆包音效" title="切换拆包音效">' + (FoilAudio.isMuted() ? '🔇' : '🔊') + '</button>' +
         '<div class="godBanner">神包降临</div>' +
         '<div class="packShell">' +
           '<canvas class="tearCanvas" aria-hidden="true"></canvas>' +
@@ -1978,12 +2140,22 @@ function mountPackStage(container, opts){
       '</div>';
 
     const stageEl = container.querySelector('.packStage');
+    const soundBtn = container.querySelector('.packSoundBtn');
     const fxCanvas = container.querySelector('.packFx');
     const godBanner = container.querySelector('.godBanner');
     const shell = container.querySelector('.packShell');
+    const packBody = container.querySelector('.packBody');
     const floorShadow = container.querySelector('.packFloorShadow');
     const crimpTop = container.querySelector('.packCrimpTop');
     const rippleEl = container.querySelector('.packRipple');
+    if (soundBtn) {
+      soundBtn.onclick = (e) => {
+        e.stopPropagation();
+        const isM = FoilAudio.toggleMute();
+        soundBtn.classList.toggle('muted', isM);
+        soundBtn.textContent = isM ? '🔇' : '🔊';
+      };
+    }
     const tearCanvas = container.querySelector('.tearCanvas');
     const tearZone = container.querySelector('.packTearZone');
     const tearTab = container.querySelector('.tearTab');
@@ -2041,8 +2213,38 @@ function mountPackStage(container, opts){
     buildFoilSegments();
 
     let dragging = false, startX = 0, lastX = 0, lastT = 0, curVel = 0;
-    let progress = 0, maxTearReached = 0, residualCrease = 0;
+    let progress = 0, maxTearReached = 0, residualCrease = 0, lastSparkX = 0;
     let springRaf = 0, autoRipRaf = 0, flyRaf = 0, flyState = null;
+    const tearSparks = [];
+
+    function spawnTearSparks(x, y, vel){
+      if (REDUCED_MOTION() || FX_TIER.get() >= 2) return;
+      const n = Math.abs(vel || 0) > 0.45 ? 2 : 1;
+      for (let i = 0; i < n; i++) {
+        if (tearSparks.length >= 18) tearSparks.shift();
+        tearSparks.push({
+          x: x + (Math.random() - 0.5) * 4,
+          y: y + (Math.random() - 0.5) * 4,
+          vx: (Math.random() - 0.2) * 2.4 + Math.min(2.2, Math.abs(vel || 0) * 1.4),
+          vy: -1.4 - Math.random() * 2.1,
+          r: 0.9 + Math.random() * 1.3,
+          a: 0.92,
+          gold: Math.random() > 0.58
+        });
+      }
+    }
+    function drawTearSparks(ctx){
+      if (!tearSparks.length) return;
+      ctx.save();
+      for (let i = tearSparks.length - 1; i >= 0; i--) {
+        const sp = tearSparks[i];
+        sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.14; sp.vx *= 0.96; sp.a -= 0.045;
+        if (sp.a <= 0.02) { tearSparks.splice(i, 1); continue; }
+        ctx.fillStyle = sp.gold ? ('rgba(255,228,158,' + sp.a.toFixed(2) + ')') : ('rgba(235,245,255,' + sp.a.toFixed(2) + ')');
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
 
     function cancelTearAnims(){
       if (springRaf) { cancelAnimationFrame(springRaf); springRaf = 0; }
@@ -2063,34 +2265,39 @@ function mountPackStage(container, opts){
     function solveVerletStrip(tornX, vp, vel){
       const tearIdxFloat = (tornX / STRIP_W) * (N_NODES - 1);
       const tearIdx = Math.min(N_NODES - 1, Math.max(0, Math.floor(tearIdxFloat)));
-      const vBoost = Math.max(-0.5, Math.min(1.5, vel || 0));
+      const vBoost = Math.max(-0.5, Math.min(1.6, vel || 0));
       const peelSpanX = OX + tornX;
 
-      // 未撕开段锚定在封口；已撕开段依据滚卷半径 + Verlet 惯性舒展形成自然 S 形柔体铝箔弧线
+      // v5.7.3 真实撕包翻卷几何：
+      // 已撕开铝箔条带以撕裂点 peelSpanX 为铰链，随手指向右上方翻转卷曲（露出亮银内衬），不再向左上飘成软丝带
       for (let i = 0; i < N_NODES; i++) {
         const nd = foilNodes[i];
         if (i >= tearIdx && vp < 0.995) {
           const dist = Math.max(0, (i - tearIdxFloat) * REST_SEG);
-          const buckle = (vp > 0.015 && dist < 36) ? -Math.sin((1 - dist / 36) * Math.PI * 1.6) * (2.6 + Math.abs(vBoost) * 2.2) * (1 - dist / 36) : 0;
+          const buckle = (vp > 0.015 && dist < 34) ? -Math.sin((1 - dist / 34) * Math.PI * 1.55) * (2.4 + Math.abs(vBoost) * 2.0) * (1 - dist / 34) : 0;
           nd.x = nd.restX;
           nd.y = nd.restY + buckle;
           nd.px = nd.x; nd.py = nd.y;
         } else {
-          const s = (tearIdxFloat - i) * REST_SEG; // 距撕裂点弧长
-          const curlR = 13 + Math.min(18, s * 0.14);
-          const arcTheta = Math.min(Math.PI * 0.88, s / curlR);
-          const unroll = Math.max(0, s - curlR * Math.PI * 0.88);
-          // 向左上优雅卷起并形成柔和 S 形金属丝带
-          const targetX = peelSpanX - Math.sin(arcTheta) * curlR * 0.85 - unroll * 0.82;
-          const targetY = OY + STRIP_H * 0.56 - (1 - Math.cos(arcTheta)) * curlR * 0.82 - unroll * 0.28 + Math.sin(s * 0.065) * 4.5;
-          const vx = (nd.x - nd.px) * 0.58;
-          const vy = (nd.y - nd.py) * 0.58;
+          // s = 距当前撕裂前沿的弧长（s=0 在撕裂铰链，s 最大在左侧拉手端）
+          const s = (tearIdxFloat - i) * REST_SEG;
+          const foldR = 11 + Math.min(12, vp * 10);
+          // 紧贴撕裂点先做一个紧凑 180° 铝箔翻折弧，随后顺着手指拉力向右上方舒展并带自然下垂弧度
+          const arcTheta = Math.min(Math.PI * 0.92, s / foldR);
+          const tail = Math.max(0, s - foldR * Math.PI * 0.92);
+          const lift = Math.min(46, 12 + vp * 26 + Math.max(0, vBoost) * 8);
+          const forwardReach = tail * (0.72 + vp * 0.16);
+          const droop = (tail * tail) * 0.00055;
+          const targetX = peelSpanX - Math.sin(arcTheta) * foldR * 0.42 + (1 - Math.cos(arcTheta)) * foldR * 0.32 + forwardReach * 0.56 - tail * 0.24;
+          const targetY = OY + STRIP_H * 0.52 - Math.sin(arcTheta * 0.55) * foldR * 1.25 - (tail / Math.max(1, STRIP_W)) * lift * 1.35 + droop + Math.sin(s * 0.07) * 2.2;
+          const vx = (nd.x - nd.px) * 0.52;
+          const vy = (nd.y - nd.py) * 0.52;
           nd.px = nd.x; nd.py = nd.y;
-          nd.x += (targetX - nd.x) * 0.78 + vx * 0.14;
-          nd.y += (targetY - nd.y) * 0.78 + vy * 0.14;
+          nd.x += (targetX - nd.x) * 0.82 + vx * 0.12;
+          nd.y += (targetY - nd.y) * 0.82 + vy * 0.12;
         }
       }
-      // 4 次距离约束松弛，保持铝箔条带总长真实不拉断
+      // 4 次距离约束松弛，保持铝箔条带物理定长不拉伸变形
       for (let iter = 0; iter < 4; iter++) {
         for (let i = 0; i < Math.min(N_NODES - 1, tearIdx); i++) {
           const a = foilNodes[i], b = foilNodes[i + 1];
@@ -2232,40 +2439,74 @@ function mountPackStage(container, opts){
     function drawTornOpening(ctx, tornX, vp){
       if (tornX <= 2) return;
       ctx.save();
-      const x0 = OX, x1 = OX + tornX, yTop = OY + 1, ySeal = OY + STRIP_H;
-      const cavG = ctx.createLinearGradient(0, yTop, 0, ySeal);
-      cavG.addColorStop(0, 'rgba(9,5,9,.96)'); cavG.addColorStop(0.58, 'rgba(22,8,14,.92)'); cavG.addColorStop(1, 'rgba(42,14,22,.85)');
+      const x0 = OX, x1 = OX + tornX, ySeal = OY + STRIP_H;
+      // 1) 卡包内腔暗影（撕开后真实向内凹陷的铝箔袋口，不再糊住上方背景）
+      const cavityTop = ySeal - 15 - Math.min(7, vp * 7);
+      const cavG = ctx.createLinearGradient(0, cavityTop, 0, ySeal + 3);
+      cavG.addColorStop(0, 'rgba(6,3,7,.92)'); cavG.addColorStop(0.55, 'rgba(18,7,13,.96)'); cavG.addColorStop(1, 'rgba(38,12,20,.92)');
       ctx.fillStyle = cavG;
-      ctx.beginPath(); ctx.moveTo(x0, yTop); ctx.lineTo(x1, yTop); ctx.lineTo(x1, ySeal - 5);
-      for (let i = N_NODES - 1; i >= 0; i--) {
-        const px = i * REST_SEG;
-        if (px >= tornX) continue;
-        ctx.lineTo(OX + Math.min(tornX, px), ySeal - 4 + toothY[i] * 0.72);
+      ctx.beginPath(); ctx.moveTo(x0 + 2, ySeal - 2); ctx.lineTo(x0 + 5, cavityTop + 6); ctx.lineTo(Math.max(x0 + 8, x1 - 4), cavityTop + 3); ctx.lineTo(x1, ySeal - 2);
+      ctx.closePath(); ctx.fill();
+
+      // 2) 撕开缝隙内露出卡背顶缘（随撕开进度缓缓上探 2~8px，增强真实开袋悬念）
+      if (tornX > 22) {
+        const cardLeft = OX + 12;
+        const cardRight = Math.min(OX + STRIP_W - 12, OX + tornX - 6);
+        if (cardRight > cardLeft + 6) {
+          const peekRise = 3 + Math.min(8, vp * 9);
+          const cardTop = ySeal - 6 - peekRise;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(x0, ySeal - 22); ctx.lineTo(x1, ySeal - 22); ctx.lineTo(x1, ySeal);
+          for (let i = N_NODES - 1; i >= 0; i--) {
+            const px = i * REST_SEG;
+            if (px >= tornX) continue;
+            ctx.lineTo(OX + Math.min(tornX, px), ySeal - 3 + toothY[i] * 0.85);
+          }
+          ctx.lineTo(x0, ySeal - 2); ctx.closePath(); ctx.clip();
+          const cardG = ctx.createLinearGradient(cardLeft, cardTop, cardRight, cardTop + 14);
+          cardG.addColorStop(0, '#2a0913'); cardG.addColorStop(0.45, '#591426'); cardG.addColorStop(0.72, '#3a0c19'); cardG.addColorStop(1, '#1d060d');
+          ctx.fillStyle = cardG;
+          ctx.beginPath();
+          ctx.roundRect(cardLeft, cardTop, cardRight - cardLeft, 24, [5, 5, 0, 0]);
+          ctx.fill();
+          // 卡片顶边金属银反光棱线
+          const edgeG = ctx.createLinearGradient(cardLeft, cardTop, cardRight, cardTop);
+          edgeG.addColorStop(0, 'rgba(255,215,190,.42)'); edgeG.addColorStop(0.5, 'rgba(255,250,240,.92)'); edgeG.addColorStop(1, 'rgba(255,180,195,.46)');
+          ctx.strokeStyle = edgeG; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(cardLeft + 3, cardTop + 0.8); ctx.lineTo(cardRight - 3, cardTop + 0.8); ctx.stroke();
+          ctx.restore();
+        }
       }
-      ctx.lineTo(x0, ySeal - 3); ctx.closePath(); ctx.fill();
-      const holoG = ctx.createLinearGradient(x0, 0, OX + STRIP_W, 0);
-      holoG.addColorStop(0,'#b81834'); holoG.addColorStop(0.28,'#f3ce82'); holoG.addColorStop(0.54,'#d92b4a'); holoG.addColorStop(0.78,'#ffe6b2'); holoG.addColorStop(1,'#b81834');
-      ctx.globalAlpha = 0.85; ctx.fillStyle = holoG; ctx.fillRect(x0 + 1, ySeal - 13, Math.max(0, tornX - 2), 8); ctx.globalAlpha = 1;
-      const silverG = ctx.createLinearGradient(0, ySeal - 9, 0, ySeal + 5);
-      silverG.addColorStop(0,'#ffffff'); silverG.addColorStop(0.42,'#cfd8e4'); silverG.addColorStop(0.75,'#7c8899'); silverG.addColorStop(1,'#edf3fa');
+
+      // 3) 下沿撕裂锯齿金属铝箔断面（亮银拉丝切口 + 暗影卷边）
+      const silverG = ctx.createLinearGradient(0, ySeal - 7, 0, ySeal + 5);
+      silverG.addColorStop(0, '#ffffff'); silverG.addColorStop(0.38, '#d4dde9'); silverG.addColorStop(0.72, '#7c8899'); silverG.addColorStop(1, '#eef4fb');
       ctx.fillStyle = silverG;
-      ctx.beginPath(); ctx.moveTo(x0, ySeal - 6);
+      ctx.beginPath(); ctx.moveTo(x0, ySeal - 4);
       for (let i = 0; i < N_NODES; i++) {
         const px = i * REST_SEG;
         if (px > tornX) break;
-        ctx.lineTo(OX + Math.min(tornX, px), ySeal - 6 + toothY[i] * 0.78);
+        ctx.lineTo(OX + Math.min(tornX, px), ySeal - 4.5 + toothY[i] * 0.92);
       }
-      ctx.lineTo(x1, ySeal + 2); ctx.lineTo(x0, ySeal + 1); ctx.closePath(); ctx.fill();
-      ctx.lineWidth = 0.9;
+      ctx.lineTo(x1, ySeal + 2.5); ctx.lineTo(x0, ySeal + 2); ctx.closePath(); ctx.fill();
+
+      // 切口底缘细微投影，让锯齿铝箔切边真正“立起来”
+      ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(x0, ySeal + 2.4); ctx.lineTo(x1, ySeal + 2.8); ctx.stroke();
+
+      // 4) 细密铝箔微纤维毛边
+      ctx.lineWidth = 0.85;
       for (let i = 0; i < tearFibers.length; i++) {
         const fb = tearFibers[i]; if (fb.x > tornX - 1) break;
-        ctx.strokeStyle = 'rgba(240,248,255,' + fb.bright.toFixed(2) + ')';
-        ctx.beginPath(); ctx.moveTo(OX + fb.x, ySeal - 3); ctx.lineTo(OX + fb.x + Math.cos(fb.ang) * fb.len, ySeal - 3 - Math.abs(Math.sin(fb.ang)) * fb.len - 1.2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(242,248,255,' + fb.bright.toFixed(2) + ')';
+        ctx.beginPath(); ctx.moveTo(OX + fb.x, ySeal - 2.5); ctx.lineTo(OX + fb.x + Math.cos(fb.ang) * fb.len, ySeal - 2.5 - Math.abs(Math.sin(fb.ang)) * fb.len - 1.4); ctx.stroke();
       }
+      // 5) 撕裂前沿应力微光点
       if (vp > 0.02 && vp < 0.98) {
-        const glow = ctx.createRadialGradient(x1, ySeal - 2, 1, x1, ySeal - 2, 20);
-        glow.addColorStop(0,'rgba(255,252,240,.96)'); glow.addColorStop(0.35,'rgba(248,208,136,.68)'); glow.addColorStop(1,'rgba(196,28,58,0)');
-        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x1, ySeal - 2, 20, 0, Math.PI * 2); ctx.fill();
+        const glow = ctx.createRadialGradient(x1, ySeal - 2, 0.8, x1, ySeal - 2, 18);
+        glow.addColorStop(0, 'rgba(255,253,244,.95)'); glow.addColorStop(0.35, 'rgba(255,212,140,.62)'); glow.addColorStop(1, 'rgba(210,36,68,0)');
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x1, ySeal - 2, 18, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
@@ -2330,22 +2571,43 @@ function mountPackStage(container, opts){
         const quads = buildCurledRibbonMesh(tearIdx, vp);
         for (let i = 0; i < quads.length; i++) drawRibbonQuad(tCtx, quads[i], quads[i].i === 0);
       }
+      drawTearSparks(tCtx);
     }
     function applyTearVisual(p, vel, rawOverride){
       const clamped = Math.max(0, Math.min(1, p));
       progress = clamped;
       if (clamped > maxTearReached) maxTearReached = clamped;
       const vp = rawOverride ? clamped : mapPhysicalProgress(clamped);
-      const vBoost = Math.max(-0.4, Math.min(1.6, vel || 0));
-      if (crimpTop) crimpTop.style.clipPath = vp > 0.01 ? ('inset(0 0 0 ' + Math.max(0, Math.round(STRIP_W * vp) - 2) + 'px)') : '';
+      const vBoost = Math.max(-0.5, Math.min(1.6, vel || 0));
+      const tornX = STRIP_W * vp;
+      // 真正从顶部切掉已撕开的区域（露出后方透底缺口与卡片顶边）
+      if (packBody) {
+        if (vp > 0.01) {
+          const cutX = Math.min(STRIP_W, Math.round(tornX));
+          packBody.style.clipPath = 'polygon(0 ' + (STRIP_H - 2) + 'px,' + cutX + 'px ' + (STRIP_H - 2) + 'px,' + cutX + 'px 0,100% 0,100% 100%,0 100%)';
+        } else {
+          packBody.style.clipPath = '';
+        }
+      }
+      if (crimpTop) crimpTop.style.clipPath = vp > 0.01 ? ('inset(0 0 0 ' + Math.max(0, Math.round(tornX) - 2) + 'px)') : '';
+      if (vp > 0.03 && vp < 0.98 && tornX - lastSparkX > 14) {
+        lastSparkX = tornX;
+        spawnTearSparks(OX + tornX, OY + STRIP_H - 2, vBoost);
+      } else if (vp <= 0.02) {
+        lastSparkX = 0;
+      }
       tearTab.classList.toggle('hide', vp > 0.025 || !!flyState);
       hintTrack.classList.toggle('hide', vp > 0.05 || !!flyState);
       renderTearFrame(vp, vBoost);
-      shell.style.setProperty('--pack-rz', (vp * 3.2 + vBoost * 2.1).toFixed(2) + 'deg');
-      shell.style.setProperty('--pack-ry', (-(vp * 5.6 + vBoost * 2.8)).toFixed(2) + 'deg');
-      rippleEl.style.opacity = vp > 0.03 ? String(Math.min(0.62, vp * 0.56 + Math.abs(vBoost) * 0.16)) : '0';
-      floorShadow.style.setProperty('--sh-tx', (vp * 8).toFixed(1) + 'px');
-      floorShadow.style.setProperty('--sh-sc', (1 - vp * 0.04).toFixed(3));
+      // 撕包边缘微发光与舞台联动呼吸光晕
+      const glowVal = vp > 0.01 ? Math.min(1, vp * 1.15 + Math.abs(vBoost) * 0.14) : 0;
+      stageEl.style.setProperty('--tear-glow', glowVal.toFixed(3));
+      shell.style.setProperty('--pack-rz', (vp * 3.6 + vBoost * 2.4).toFixed(2) + 'deg');
+      shell.style.setProperty('--pack-ry', (-(vp * 6.2 + vBoost * 3.0)).toFixed(2) + 'deg');
+      shell.style.setProperty('--pack-ty', (-(vp * 3.2)).toFixed(2) + 'px');
+      rippleEl.style.opacity = vp > 0.03 ? String(Math.min(0.66, vp * 0.58 + Math.abs(vBoost) * 0.18)) : '0';
+      floorShadow.style.setProperty('--sh-tx', (vp * 9).toFixed(1) + 'px');
+      floorShadow.style.setProperty('--sh-sc', (1 - vp * 0.045).toFixed(3));
       tearZone.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
     }
     applyTearVisual(0, 0, true);
@@ -2362,14 +2624,31 @@ function mountPackStage(container, opts){
     function springTearBack(){
       cancelTearAnims();
       shell.classList.remove('pulling');
-      residualCrease = Math.max(residualCrease, Math.min(0.52, maxTearReached * 0.85));
+      const startP = progress;
+      residualCrease = Math.max(residualCrease, Math.min(0.55, maxTearReached * 0.88));
+      FoilAudio.springBack(startP);
       if (REDUCED_MOTION()) { applyTearVisual(0, 0, true); return; }
-      let p = progress, v = -curVel * 0.35, prev = performance.now();
+      // v5.7.3 欠阻尼弹性回弹：允许微负过冲传导到卡包外壳，产生真实“啪嗒”铝箔弹回微震
+      let p = startP, v = -Math.max(0.28, curVel * 0.45), prev = performance.now();
       function step(now){
         const dt = Math.min(0.032, (now - prev) / 1000); prev = now;
-        v += (-205 * p - 13.5 * v) * dt; p += v * dt;
-        if (Math.abs(p) < 0.002 && Math.abs(v) < 0.02) { applyTearVisual(0, 0, true); springRaf = 0; return; }
-        applyTearVisual(Math.max(0, p), v * 0.3, true);
+        v += (-240 * p - 12.2 * v) * dt;
+        p += v * dt;
+        if (Math.abs(p) < 0.0025 && Math.abs(v) < 0.025) {
+          applyTearVisual(0, 0, true);
+          shell.style.setProperty('--pack-rz', '0deg');
+          shell.style.setProperty('--pack-ry', '0deg');
+          shell.style.setProperty('--pack-ty', '0px');
+          springRaf = 0;
+          return;
+        }
+        applyTearVisual(Math.max(0, p), v * 0.28, true);
+        if (p < 0) {
+          // 负过冲回震传导到卡包本体（反向微摆）
+          shell.style.setProperty('--pack-rz', (p * 18).toFixed(2) + 'deg');
+          shell.style.setProperty('--pack-ry', (-p * 24).toFixed(2) + 'deg');
+          shell.style.setProperty('--pack-ty', (Math.abs(p) * 14).toFixed(2) + 'px');
+        }
         springRaf = requestAnimationFrame(step);
       }
       springRaf = requestAnimationFrame(step);
@@ -2409,7 +2688,7 @@ function mountPackStage(container, opts){
         const u = Math.min(1, (now - t0) / dur);
         const curP = startP + (1 - startP) * (1 - Math.pow(1 - u, 2.2));
         applyTearVisual(curP, 0.95, true);
-        if (curP > 0.04) Haptics.tearTick(curP);
+        if (curP > 0.04) { Haptics.tearTick(curP); FoilAudio.tearStep(curP, 0.95); }
         if (u < 1) autoRipRaf = requestAnimationFrame(step);
         else { autoRipRaf = 0; completeRip(); }
       }
@@ -2562,12 +2841,14 @@ function mountPackStage(container, opts){
 
           if (c.isGod) {
             Haptics.flipGod();
+            FoilAudio.reveal(c.rarity || 'gold', true);
             playPackFx(fxCanvas, 'gold');
             godBanner.textContent = c.godLabel || '★ 欧皇降临 · 一等奖 ★';
             godBanner.classList.remove('show');
             requestAnimationFrame(() => godBanner.classList.add('show'));
           } else {
             Haptics.flipNormal();
+            FoilAudio.reveal(c.rarity || 'white', false);
             playPackFx(fxCanvas, c.rarity || 'white');
           }
 
@@ -2598,6 +2879,8 @@ function mountPackStage(container, opts){
           cardRect = cardEl.getBoundingClientRect();
           peelSpan = Math.max(190, cardRect.height * 0.66);
           Haptics.resetTear();
+          FoilAudio.unlock();
+          FoilAudio.resetPeek();
           cardEl.classList.add('dragging');
           backEl.classList.remove('spring', 'finish');
           const g = computeGlare(x, y);
@@ -2618,7 +2901,7 @@ function mountPackStage(container, opts){
             const p = dy / peelSpan;
             setPeelVisual(p);
             cardEl.style.setProperty('--ry', Math.max(-14, Math.min(14, dx * 0.08)).toFixed(2) + 'deg');
-            if (peelP > 0.08 && peelP < 0.96) Haptics.tearTick(peelP);
+            if (peelP > 0.08 && peelP < 0.96) { Haptics.tearTick(peelP); FoilAudio.peekSlide(peelP); }
             if (peelP >= 0.96) {
               pDown = false;
               revealComplete();
@@ -2658,6 +2941,7 @@ function mountPackStage(container, opts){
               revealComplete();
             } else {
               // 未过半：弹簧回弹盖回
+              if (peelP > 0.06) FoilAudio.peekSpring();
               backEl.classList.add('spring');
               setPeelVisual(0);
               cardEl.style.setProperty('--rx', '0deg');
@@ -2735,6 +3019,7 @@ function mountPackStage(container, opts){
       shell.classList.remove('pulling');
       applyTearVisual(1, 0.85, true);
       Haptics.tearOpen();
+      FoilAudio.tearOpen();
       launchStripFlyOff();
       guideEl.textContent = '正在撕开卡包…';
       skipHint.style.display = 'block';
@@ -2785,7 +3070,7 @@ function mountPackStage(container, opts){
     const getX = e => (e.touches && e.touches[0]) ? e.touches[0].clientX : (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : e.clientX;
     const onStart = e => {
       if (busy) return;
-      cancelTearAnims(); Haptics.resetTear();
+      cancelTearAnims(); Haptics.resetTear(); FoilAudio.unlock(); FoilAudio.resetTear();
       dragging = true; startX = getX(e); lastX = startX; lastT = performance.now(); curVel = 0;
       shell.classList.add('pulling');
     };
@@ -2795,7 +3080,7 @@ function mountPackStage(container, opts){
       curVel = (x - lastX) / dt; lastX = x; lastT = now;
       const span = Math.max(125, (shell.clientWidth || 228) * 0.78);
       applyTearVisual((x - startX) / span, curVel);
-      if (progress > 0.04) Haptics.tearTick(progress);
+      if (progress > 0.04) { Haptics.tearTick(progress); FoilAudio.tearStep(progress, curVel); }
       if (progress >= 0.94) { dragging = false; completeRip(); }
     };
     const onEnd = () => {
@@ -8349,5 +8634,5 @@ else if (npcFromUrl && storeOf(npcFromUrl)) {
 else if (qs.get('admin')) homeView('stats');
 else homeView('npc');
 </script>
-<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.7.2</div></body>
+<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.7.3</div></body>
 </html>
