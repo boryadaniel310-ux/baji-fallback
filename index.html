@@ -6,8 +6,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-/* v5.8.1 cache-bust: force fresh URL once per version, preserve all params/hash */
-(function(){try{var V='581';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
+/* v5.8.2 cache-bust: force fresh URL once per version, preserve all params/hash */
+(function(){try{var V='582';var u=new URL(location.href);if(u.searchParams.get('v')!==V){u.searchParams.set('v',V);u.searchParams.set('_t',Date.now());location.replace(u.toString());}}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>吧唧抽奖 · 秘密逃联盟</title>
@@ -211,16 +211,16 @@
   .skipHint { position:absolute; right:12px; bottom:8px; z-index:26; font-size:11px; color:rgba(255,220,225,.55); letter-spacing:1px; pointer-events:none; }
 
   .packFloorShadow { position:relative; z-index:2; width:214px; height:26px; margin-top:-22px; border-radius:50%; background:radial-gradient(ellipse at center,rgba(0,0,0,.92) 0%,rgba(16,3,7,.58) 46%,transparent 80%); filter:blur(7px); transform:translate3d(var(--sh-tx,0px),0,0) scale(var(--sh-sc,1)); transition:transform .16s ease-out, opacity .3s ease; pointer-events:none; }
-  /* v5.8.1 原生 WebGL 3D 充气枕式盲袋舞台 */
-  .pack3dWrap { position:relative; z-index:4; width:310px; height:376px; user-select:none; -webkit-user-select:none; touch-action:none; transition:transform .34s cubic-bezier(.22,1.2,.36,1), opacity .32s ease; }
+  /* v5.8.2 原生像素级 3D 充气枕式盲袋舞台（顶部预留充足翻卷空间，绝不裁切） */
+  .pack3dWrap { position:relative; z-index:4; width:310px; height:396px; user-select:none; -webkit-user-select:none; touch-action:none; transition:transform .34s cubic-bezier(.22,1.2,.36,1), opacity .32s ease; }
   .pack3dWrap.burst { transform:scale(1.04) translateY(18px); opacity:0; pointer-events:none; }
   .pack3dWrap.reject { animation:packReject .42s cubic-bezier(.22,1.2,.36,1); }
   .packGlCanvas, .packOverlayCanvas { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
   .packGlCanvas { z-index:4; }
   .packOverlayCanvas { z-index:8; }
-  .packTiltZone { position:absolute; left:36px; right:36px; top:112px; bottom:24px; z-index:9; touch-action:none; cursor:grab; }
+  .packTiltZone { position:absolute; left:36px; right:36px; top:130px; bottom:24px; z-index:9; touch-action:none; cursor:grab; }
   .packTiltZone:active { cursor:grabbing; }
-  .packTearZone { position:absolute; left:18px; right:18px; top:48px; height:74px; z-index:12; touch-action:none; cursor:grab; }
+  .packTearZone { position:absolute; left:18px; right:18px; top:66px; height:74px; z-index:12; touch-action:none; cursor:grab; }
   .packTearZone:active { cursor:grabbing; }
   .tearTab { position:absolute; left:16px; top:26px; width:26px; height:26px; border-radius:8px 3px 3px 8px; background:linear-gradient(135deg,#ff5668 0%,#b80d28 55%,#640615 100%); border:1px solid rgba(255,224,185,.92); box-shadow:0 2px 14px rgba(255,58,82,.72), inset 0 1px 1px rgba(255,255,255,.6); display:flex; align-items:center; justify-content:center; z-index:13; pointer-events:none; animation:tabPulse 1.6s ease-in-out infinite; transition:opacity .14s ease; }
   .tearTab::after { content:""; width:0; height:0; border-top:5px solid transparent; border-bottom:5px solid transparent; border-left:7px solid #fff6d6; margin-left:2px; }
@@ -2088,7 +2088,7 @@ function playPackFx(canvas, mode){
 
 // ================= v5.8.1 原生 WebGL 3D 充气枕式盲袋 + 实时物理撕裂特效引擎 =================
 function createFoilPack3D(glCanvas, fxCanvas, countLabel){
-  const W_CSS = 310, H_CSS = 376;
+  const W_CSS = 310, H_CSS = 396;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   glCanvas.width = Math.round(W_CSS * dpr);
   glCanvas.height = Math.round(H_CSS * dpr);
@@ -2100,11 +2100,11 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
   fx.setTransform(dpr, 0, 0, dpr, 0, 0);
   glCanvas.dataset.renderer = 'normalmap-3d-2d';
 
-  // 卡包在 310x376 画布上的基准尺寸与坐标
+  // 卡包在 310x396 画布上的基准尺寸与坐标（顶部留足 66px 给翻卷顶盖与涌光，彻底防裁切）
   const PW = 224, PH = 312;
   const PX = (W_CSS - PW) * 0.5; // 43
-  const PY = 46;                 // 上方留足 46px 给 3D 翻卷顶盖与涌光，下方留 18px 给投影
-  const V_TEAR = 0.156;          // 顶部往下 15.6% 为撕裂线（y ≈ 48.7px）
+  const PY = 66;
+  const V_TEAR = 0.156;
   const TEAR_Y_LOCAL = Math.round(PH * V_TEAR);
 
   // 18 段自然不规则锯齿撕裂曲线
@@ -2506,28 +2506,36 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
       }
     }
 
-    // 3) 撕裂下沿【18段亮银锯齿铝箔切口 + 金属毛边】
-    const silverG = c.createLinearGradient(0, tearY - 4, 0, tearY + 6);
+    c.restore();
+  }
+
+  // 独立绘制撕裂下沿【18段亮银锯齿铝箔切口 + 金属毛边】（置顶于下身前缘，锐利闪亮！）
+  function drawSilverTearEdge(c, xLeft, yTop, drawW, drawH, tearP){
+    if (tearP <= 0.015) return;
+    const tearY = yTop + drawH * V_TEAR;
+    const openLeft = xLeft + drawW * 0.055;
+    const openRight = xLeft + drawW * (0.055 + 0.89 * Math.min(1, tearP));
+    c.save();
+    const silverG = c.createLinearGradient(0, tearY - 3, 0, tearY + 6);
     silverG.addColorStop(0, '#ffffff');
-    silverG.addColorStop(0.42, '#d6e0ec');
+    silverG.addColorStop(0.42, '#dae4f0');
     silverG.addColorStop(0.76, '#7a8798');
     silverG.addColorStop(1, '#eef5fc');
     c.fillStyle = silverG;
     c.beginPath();
-    c.moveTo(openLeft, tearY - 2);
+    c.moveTo(openLeft, tearY - 1.5);
     const steps = 28;
     for (let i = 0; i <= steps; i++) {
       const f = i / steps;
-      const u = 0.045 + 0.91 * Math.min(1, tearP) * f;
-      const sx = xLeft + drawW * u;
-      c.lineTo(sx, tearY - 1.8 + tearToothPx(u));
+      const u = 0.055 + 0.89 * Math.min(1, tearP) * f;
+      c.lineTo(xLeft + drawW * u, tearY - 1.2 + tearToothPx(u));
     }
-    c.lineTo(openRight, tearY + 4.2);
-    c.lineTo(openLeft, tearY + 3.6);
+    c.lineTo(openRight, tearY + 4.4);
+    c.lineTo(openLeft, tearY + 3.8);
     c.closePath();
     c.fill();
-    c.strokeStyle = 'rgba(0,0,0,0.62)'; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(openLeft, tearY + 4.0); c.lineTo(openRight, tearY + 4.2); c.stroke();
+    c.strokeStyle = 'rgba(0,0,0,0.65)'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(openLeft, tearY + 4.2); c.lineTo(openRight, tearY + 4.4); c.stroke();
     c.restore();
   }
 
@@ -2566,68 +2574,71 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
       c.translate(-fpx, -fpy);
     }
 
-    // 预计算平滑 3D 圆柱掀卷脊线（从撕裂前沿 hingeX 向左上方舒展弧形翻起，绝不自我折叠打结！）
+    // 预计算平滑 3D 圆柱掀卷脊线（高度克制优雅，绝不超出画布上沿被裁切！）
     const pts = [];
     for (let i = 0; i <= segs; i++) {
       const frac = i / segs; // 0 = 撕裂铰链点，1 = 顶盖最左端拉手处
       const s = frac * tornW;
-      // 柔和的抛物掀卷弧线：紧贴铰链向上翘起，随后向左上方舒展并略微向右侧拉扯（跟随手指拉力）
-      const liftAngle = Math.min(1.05, s / 95);
-      const px = hingeX - s * (0.76 - 0.18 * liftAngle) + Math.sin(liftAngle * 1.4) * 14;
-      const py = tearY - capH * 0.35 - Math.pow(s, 1.06) * 0.36 - Math.sin(liftAngle * 1.7) * 16;
-      const bandH = capH * (0.78 + 0.18 * Math.cos(liftAngle * 1.2));
+      const liftAngle = Math.min(1.0, s / 108);
+      const px = hingeX - s * (0.80 - 0.14 * liftAngle) + Math.sin(liftAngle * 1.35) * 10;
+      const py = tearY - capH * 0.28 - Math.pow(s, 1.01) * 0.22 - Math.sin(liftAngle * 1.5) * 11;
+      const bandH = capH * (0.76 + 0.16 * Math.cos(liftAngle * 1.1));
       const sheen = Math.sin(frac * Math.PI * 1.6 + tearP * 3.0);
       pts.push({ x: px, y: py, h: bandH, frac, sheen });
     }
 
-    // 先画一层柔和投在袋口上的投影
+    // 预计算整片顶盖上下边缘点列，整体路径填充（彻底消除 16 段拼接黑横纹，丝滑金属整片！）
+    const topPts = [], botPts = [];
+    for (let i = 0; i <= segs; i++) {
+      const pPrev = pts[Math.max(0, i - 1)], pNext = pts[Math.min(segs, i + 1)];
+      const ang = Math.atan2(pNext.y - pPrev.y, pNext.x - pPrev.x);
+      const nx = -Math.sin(ang), ny = Math.cos(ang);
+      const hh = pts[i].h * 0.50;
+      topPts.push({ x: pts[i].x - nx * hh, y: pts[i].y - ny * hh });
+      botPts.push({ x: pts[i].x + nx * hh, y: pts[i].y + ny * hh });
+    }
+
+    // 柔和投在袋口上的投影
     c.save();
     c.beginPath();
-    for (let i = 0; i <= segs; i++) {
-      const p = pts[i];
-      if (i === 0) c.moveTo(p.x + 2, p.y + p.h * 0.55 + 8);
-      else c.lineTo(p.x + 2, p.y + p.h * 0.55 + 8);
-    }
-    for (let i = segs; i >= 0; i--) {
-      const p = pts[i];
-      c.lineTo(p.x + 2, p.y - p.h * 0.45 + 8);
-    }
+    topPts.forEach((p, i) => i === 0 ? c.moveTo(p.x + 2, p.y + 8) : c.lineTo(p.x + 2, p.y + 8));
+    for (let i = segs; i >= 0; i--) c.lineTo(botPts[i].x + 2, botPts[i].y + 8);
     c.closePath();
     c.fillStyle = 'rgba(0,0,0,0.34)';
     c.fill();
     c.restore();
 
-    // 逐段绘制平滑金属拉丝银内衬 + 锯齿压边（严丝合缝，立体圆柱高光！）
-    for (let i = segs - 1; i >= 0; i--) {
-      const a = pts[i], b = pts[i + 1];
-      const ang = Math.atan2(b.y - a.y, b.x - a.x);
-      const nx = -Math.sin(ang), ny = Math.cos(ang);
-      const hA = a.h * 0.52, hB = b.h * 0.52;
-      const aT = { x: a.x - nx * hA, y: a.y - ny * hA };
-      const bT = { x: b.x - nx * hB, y: b.y - ny * hB };
-      const bB = { x: b.x + nx * hB, y: b.y + ny * hB };
-      const aB = { x: a.x + nx * hA, y: a.y + ny * hA };
+    // 整片拉丝银内衬金属渐变填充（无拼接横纹！）
+    const p0 = pts[0], pEnd = pts[segs];
+    const ribbonG = c.createLinearGradient(p0.x, p0.y - 24, pEnd.x, pEnd.y + 24);
+    ribbonG.addColorStop(0, '#eef4fb');
+    ribbonG.addColorStop(0.24, '#ffffff');
+    ribbonG.addColorStop(0.48, '#95a3b6');
+    ribbonG.addColorStop(0.74, '#e6edf6');
+    ribbonG.addColorStop(1, '#b8c4d4');
+    c.beginPath();
+    topPts.forEach((p, i) => i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y));
+    for (let i = segs; i >= 0; i--) c.lineTo(botPts[i].x, botPts[i].y);
+    c.closePath();
+    c.fillStyle = ribbonG;
+    c.fill();
 
-      const g = c.createLinearGradient(aT.x, aT.y, aB.x, aB.y);
-      const hi = a.sheen > 0.1;
-      g.addColorStop(0, hi ? '#ffffff' : '#dce4f0');
-      g.addColorStop(0.26, '#f2f6fc');
-      g.addColorStop(0.54, hi ? '#9eaab8' : '#7b8799');
-      g.addColorStop(0.82, '#d4dce8');
-      g.addColorStop(1, '#f8fbff');
+    // 整片圆柱折弯柔和高光脊 + 上下金属切边
+    c.save();
+    c.clip();
+    const midHi = c.createLinearGradient(topPts[0].x, topPts[0].y, botPts[0].x, botPts[0].y);
+    midHi.addColorStop(0, 'rgba(255,255,255,0.52)');
+    midHi.addColorStop(0.32, 'rgba(255,255,255,0.08)');
+    midHi.addColorStop(0.58, 'rgba(18,24,34,0.22)');
+    midHi.addColorStop(1, 'rgba(255,255,255,0.42)');
+    c.fillStyle = midHi;
+    c.fillRect(0, 0, W_CSS, H_CSS);
+    c.restore();
 
-      c.beginPath();
-      c.moveTo(aT.x, aT.y); c.lineTo(bT.x, bT.y); c.lineTo(bB.x, bB.y); c.lineTo(aB.x, aB.y);
-      c.closePath();
-      c.fillStyle = g;
-      c.fill();
-
-      // 顶部压边微齿纹 + 亮银高光边线
-      c.strokeStyle = 'rgba(255,255,255,0.82)'; c.lineWidth = 1.1;
-      c.beginPath(); c.moveTo(aT.x, aT.y); c.lineTo(bT.x, bT.y); c.stroke();
-      c.strokeStyle = 'rgba(72,82,96,0.45)'; c.lineWidth = 0.8;
-      c.beginPath(); c.moveTo(aB.x, aB.y); c.lineTo(bB.x, bB.y); c.stroke();
-    }
+    c.strokeStyle = 'rgba(255,255,255,0.86)'; c.lineWidth = 1.25;
+    c.beginPath(); topPts.forEach((p, i) => i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)); c.stroke();
+    c.strokeStyle = 'rgba(62,72,88,0.55)'; c.lineWidth = 0.9;
+    c.beginPath(); botPts.forEach((p, i) => i === 0 ? c.moveTo(p.x, p.y) : c.lineTo(p.x, p.y)); c.stroke();
 
     // 顶盖最左端保留精致红色拉手小标，明确指向被撕下的封条起点
     const tip = pts[segs];
@@ -2819,7 +2830,10 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
     ctx.restore();
     ctx.restore(); // end shadow
 
-    // 4) 绘制【完整 16 段圆柱翻卷 3D 铝箔顶盖】
+    // 3.5) 亮银锯齿撕口断面置顶于袋口下沿
+    drawSilverTearEdge(ctx, xLeft, yTop, drawW, drawH, state.tear);
+
+    // 4) 绘制【整片平滑翻卷 3D 铝箔顶盖】
     drawCurledCap(ctx, xLeft, yTop, drawW, drawH, state.tear, state.fly);
 
     ctx.restore();
@@ -8990,7 +9004,7 @@ if (qs.has('demo')) {
   let demoKind = qs.get('demo') === 'ref' ? 'ref' : 'baji';
   function renderDemo(){
     app.innerHTML =
-      '<h1>撕包手感预览 · v5.8.1</h1>' +
+      '<h1>撕包手感预览 · v5.8.2</h1>' +
       '<div class="store">纯前端演示 · 不消耗次数 · 不写数据库</div>' +
       '<div style="display:flex;gap:8px;margin-bottom:8px">' +
         '<button class="refBtn' + (demoKind==='baji'?'':' outline') + '" id="dmBaji" style="flex:1">吧唧卡包（隐藏+普通）</button>' +
@@ -9053,5 +9067,5 @@ else if (npcFromUrl && storeOf(npcFromUrl)) {
 else if (qs.get('admin')) homeView('stats');
 else homeView('npc');
 </script>
-<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.8.1</div></body>
+<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.35);z-index:9999">v5.8.2</div></body>
 </html>
