@@ -2097,8 +2097,8 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
   const fx = fxCanvas.getContext('2d');
   fx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  const gl = glCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: false })
-          || glCanvas.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+  const gl = glCanvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true })
+          || glCanvas.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
 
   const V_TEAR = 0.846;
   const PACK_W = 1.06, PACK_H = 1.50;
@@ -2109,59 +2109,61 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
     return (Math.sin(u * 38.0 + toothSeed) * 0.0055 + Math.sin(u * 77.0 + toothSeed * 1.7) * 0.0032) * Math.sin(Math.PI * Math.max(0, Math.min(1, u)));
   }
 
-  // 生成高清卡面印刷贴图（512 x 768，贴在真实 3D 鼓包曲面上）
+  // 生成高清卡面印刷贴图（512 x 1024，严格 2 的幂次方确保所有 WebGL1 手机硬件完美兼容）
   const texCanvas = document.createElement('canvas');
-  texCanvas.width = 512; texCanvas.height = 768;
+  texCanvas.width = 512; texCanvas.height = 1024;
   const tctx = texCanvas.getContext('2d');
   function paintPackTexture(logoImg){
-    const W = 512, H = 768;
+    const W = 512, H = 1024;
+    tctx.save();
+    tctx.scale(1, H / 768);
+    const VH = 768;
     // 1) 深绯红丝绒暗底 + 细微几何暗纹
-    const bg = tctx.createRadialGradient(W * 0.5, H * 0.46, 20, W * 0.5, H * 0.5, H * 0.62);
-    bg.addColorStop(0, '#7b1128');
-    bg.addColorStop(0.45, '#460816');
-    bg.addColorStop(0.82, '#1d040a');
+    const bg = tctx.createRadialGradient(W * 0.5, VH * 0.46, 20, W * 0.5, VH * 0.5, VH * 0.62);
+    bg.addColorStop(0, '#85132c');
+    bg.addColorStop(0.45, '#4b0918');
+    bg.addColorStop(0.82, '#1f040b');
     bg.addColorStop(1, '#0d0306');
     tctx.fillStyle = bg;
-    tctx.fillRect(0, 0, W, H);
+    tctx.fillRect(0, 0, W, VH);
 
     // 细腻斜向微雕网纹
     tctx.save();
     tctx.strokeStyle = 'rgba(255,215,190,0.045)';
     tctx.lineWidth = 1;
-    for (let i = -H; i < W + H; i += 18) {
-      tctx.beginPath(); tctx.moveTo(i, 0); tctx.lineTo(i + H, H); tctx.stroke();
-      tctx.beginPath(); tctx.moveTo(i + H, 0); tctx.lineTo(i, H); tctx.stroke();
+    for (let i = -VH; i < W + VH; i += 18) {
+      tctx.beginPath(); tctx.moveTo(i, 0); tctx.lineTo(i + VH, VH); tctx.stroke();
+      tctx.beginPath(); tctx.moveTo(i + VH, 0); tctx.lineTo(i, VH); tctx.stroke();
     }
     tctx.restore();
 
     // 2) 上下热封压边区（冷银暗金拉丝金属带，与中间暗红鼓肚形成强烈材质对比）
-    const topBandH = Math.round(H * 0.102);
-    const botBandY = Math.round(H * 0.898);
+    const topBandH = Math.round(VH * 0.102);
+    const botBandY = Math.round(VH * 0.898);
     const drawSealBand = (y0, h0) => {
       const g = tctx.createLinearGradient(0, y0, 0, y0 + h0);
-      g.addColorStop(0, '#4f2832');
-      g.addColorStop(0.35, '#865b64');
-      g.addColorStop(0.55, '#3b1821');
+      g.addColorStop(0, '#5a313c');
+      g.addColorStop(0.35, '#966b74');
+      g.addColorStop(0.55, '#401a24');
       g.addColorStop(1, '#1e090f');
       tctx.fillStyle = g;
       tctx.fillRect(0, y0, W, h0);
       for (let x = 0; x < W; x += 9) {
-        tctx.fillStyle = 'rgba(255,244,238,0.22)'; tctx.fillRect(x, y0, 3, h0);
-        tctx.fillStyle = 'rgba(8,2,5,0.46)'; tctx.fillRect(x + 3, y0, 4, h0);
+        tctx.fillStyle = 'rgba(255,244,238,0.24)'; tctx.fillRect(x, y0, 3, h0);
+        tctx.fillStyle = 'rgba(8,2,5,0.48)'; tctx.fillRect(x + 3, y0, 4, h0);
       }
-      tctx.fillStyle = 'rgba(255,224,186,0.55)';
+      tctx.fillStyle = 'rgba(255,228,190,0.62)';
       tctx.fillRect(0, y0 === 0 ? h0 - 3 : y0, W, 3);
     };
     drawSealBand(0, topBandH);
-    drawSealBand(botBandY, H - botBandY);
+    drawSealBand(botBandY, VH - botBandY);
 
     // 3) 精致内框与烫金细线（避开边缘，贴合鼓包中腹）
     tctx.save();
     tctx.strokeStyle = 'rgba(248,202,138,0.34)';
     tctx.lineWidth = 2;
     tctx.strokeRect(32, topBandH + 26, W - 64, botBandY - topBandH - 52);
-    // 顶部撕裂引导压痕虚线（对应 V_TEAR = 0.846 -> y = (1 - 0.846) * H ≈ 118）
-    const tearY = Math.round((1 - V_TEAR) * H);
+    const tearY = Math.round((1 - V_TEAR) * VH);
     tctx.setLineDash([8, 6]);
     tctx.strokeStyle = 'rgba(255,224,170,0.68)';
     tctx.lineWidth = 2.5;
@@ -2187,14 +2189,14 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
     tctx.fillText('S E C R E T   E S C A P E   ·   F O I L', W * 0.5, 224);
 
     // 5) 居中品牌圆形光环 + LOGO
-    const cx = W * 0.5, cy = H * 0.505;
+    const cx = W * 0.5, cy = VH * 0.505;
     const rad = tctx.createRadialGradient(cx, cy, 12, cx, cy, 134);
-    rad.addColorStop(0, 'rgba(255,70,96,0.34)');
+    rad.addColorStop(0, 'rgba(255,70,96,0.36)');
     rad.addColorStop(0.62, 'rgba(130,18,40,0.18)');
     rad.addColorStop(1, 'rgba(0,0,0,0)');
     tctx.fillStyle = rad;
     tctx.beginPath(); tctx.arc(cx, cy, 134, 0, Math.PI * 2); tctx.fill();
-    tctx.strokeStyle = 'rgba(255,204,148,0.36)';
+    tctx.strokeStyle = 'rgba(255,204,148,0.38)';
     tctx.lineWidth = 2.5;
     tctx.beginPath(); tctx.arc(cx, cy, 118, 0, Math.PI * 2); tctx.stroke();
     tctx.strokeStyle = 'rgba(255,130,150,0.22)';
@@ -2221,6 +2223,7 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
     tctx.font = '700 16px Menlo,monospace';
     tctx.fillStyle = 'rgba(255,204,210,0.58)';
     tctx.fillText('LIMITED COLLECTOR SERIES', cx, 646);
+    tctx.restore();
     tctx.restore();
   }
   paintPackTexture(null);
@@ -2357,7 +2360,7 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
       uniform mat4 uProj;
       uniform mat4 uModel;
       uniform mat3 uNormMat;
-      uniform float uMode; // 0=body, 1=cap, 2=innerCard
+      uniform float uMode;
       uniform float uTear;
       uniform float uVel;
       uniform float uFly;
@@ -2373,14 +2376,12 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
         float tearMask = 0.0;
 
         if (uMode > 0.5 && uMode < 1.5) {
-          // 顶盖 3D 翻卷物理：完整舒展地向右上前方卷起露出亮银内衬，绝不挤成碎纸团
           float d = max(0.0, uTear - aUv.x);
           if (d > 0.0005 || uFly > 0.001) {
             tearMask = clamp(d * 6.0 + uFly * 2.0, 0.0, 1.0);
             float bend = clamp(d / 0.34, 0.0, 1.0);
             float ang = bend * 2.18 + uFly * 0.9;
             float sA = sin(ang), cA = cos(ang);
-            // 沿局部水平轴向镜头前方与上方顺滑翻转（保留顶盖完整宽度）
             float hingeY = (0.846 - 0.5) * 1.50;
             float ly = pos.y - hingeY;
             float lz = pos.z;
@@ -2389,31 +2390,25 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
             pos.x += d * 0.24 + uFly * 0.85;
             pos.y = hingeY + ry + d * 0.44 + (1.0 - cA) * 0.05 + uFly * 0.72 - uFly * uFly * 0.45;
             pos.z = rz + sin(bend * 1.57) * 0.26 + d * 0.14 + uFly * 0.35;
-            // 同步旋转法线以真实反射翻卷弧面高光
             float rny = nrm.y * cA - nrm.z * sA;
             float rnz = nrm.y * sA + nrm.z * cA;
             nrm.y = rny; nrm.z = rnz;
           } else if (uTear > 0.01) {
-            // 未撕开前沿轻微起翘受张力
             float ahead = max(0.0, aUv.x - uTear);
             float lift = exp(-ahead * ahead * 120.0) * 0.032 * (1.0 + abs(uVel) * 0.4);
             pos.y += lift;
             pos.z += lift * 0.8;
           }
         } else if (uMode < 0.5) {
-          // 卡包下身：随撕裂拉力产生顶部铝箔微张开与受力牵拉折皱
           if (uTear > 0.01 && aUv.y > 0.55) {
             float topW = clamp((aUv.y - 0.55) / 0.30, 0.0, 1.0);
             float tornHere = clamp((uTear - aUv.x) * 8.0, 0.0, 1.0);
-            // 撕开后袋口前后两片略微张开，露出里面的闪卡与光
             pos.z += (aSide > 0.5 ? 1.0 : -1.0) * tornHere * topW * topW * 0.068;
-            // 撕裂前沿受力微翘
             float nearTip = exp(-pow((aUv.x - uTear) * 8.5, 2.0)) * topW;
             pos.y += nearTip * 0.018 * (1.0 + abs(uVel) * 0.35);
             pos.z += (aSide > 0.5 ? 1.0 : -1.0) * nearTip * 0.022;
           }
         } else {
-          // 袋内立体闪卡叠层：随撕裂进度缓缓探出袋口，绝对不空！
           float lift = clamp(uTear, 0.0, 1.0) * 0.095 + uFly * 0.22;
           pos.y += lift;
         }
@@ -2448,21 +2443,18 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
         bool isBackFace = !gl_FrontFacing;
         if (isBackFace) N = -N;
 
-        // 1) 袋内立体全息闪卡渲染
         if (vMode > 1.5) {
           float edge = smoothstep(0.0, 0.045, vUv.x) * smoothstep(0.0, 0.045, 1.0 - vUv.x) * smoothstep(0.0, 0.04, 1.0 - vUv.y);
           vec3 cardDark = vec3(0.16, 0.04, 0.09);
           float holoWave = sin(vUv.x * 24.0 + vUv.y * 14.0 + uTime * 3.0);
           vec3 holo = vec3(0.95, 0.76, 0.36) * (0.45 + 0.35 * holoWave) + vec3(0.32, 0.85, 1.0) * (0.25 - 0.20 * holoWave);
           vec3 rimCol = mix(vec3(1.0, 0.92, 0.74), cardDark + holo * 0.42, edge);
-          // 顶部边缘强金属亮线 + 袋口涌光映照
           float topGlow = smoothstep(0.76, 0.99, vUv.y) * (0.45 + uTear * 0.75);
           vec3 col = rimCol + vec3(1.0, 0.84, 0.52) * topGlow * 0.65;
           gl_FragColor = vec4(col, 1.0);
           return;
         }
 
-        // 2) 顶盖翻卷后露出的拉丝银铝箔内衬
         if (vMode > 0.5 && isBackFace) {
           float brush = sin(vUv.x * 260.0) * 0.04 + sin(vUv.y * 90.0) * 0.025;
           vec3 L1 = normalize(vec3(-0.45, 0.65, 1.0));
@@ -2477,8 +2469,6 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
           return;
         }
 
-        // 3) 铝箔鼓包主体与顶盖外表面 PBR 金属着色
-        // 高频像素级微法线扰动（热封竖向压齿 + 细碎铝箔微皱纹）
         float isSeal = step(vUv.y, 0.098) + step(0.902, vUv.y);
         vec3 nPerturb = vec3(0.0);
         if (isSeal > 0.5) {
@@ -2488,7 +2478,6 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
           float cornerProx = smoothstep(0.45, 0.95, abs(vUv.x - 0.5) * 2.0) * smoothstep(0.45, 0.95, abs(vn - 0.5) * 2.0);
           nPerturb.x += sin(vUv.x * 38.0 + vn * 26.0) * 0.055 * cornerProx;
           nPerturb.y += cos(vUv.x * 32.0 - vn * 30.0) * 0.055 * cornerProx;
-          // 细微金属铝箔颗粒感
           nPerturb.x += sin(vUv.x * 140.0 + vUv.y * 85.0) * 0.015;
         }
         N = normalize(N + nPerturb);
@@ -2496,7 +2485,6 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
         vec4 texCol = texture2D(uTex, vec2(vUv.x, 1.0 - vUv.y));
         vec3 base = texCol.rgb;
 
-        // 双主光源（左上强主聚光 + 右下柔补光）
         vec3 L1 = normalize(vec3(-0.48, 0.52, 1.0));
         vec3 L2 = normalize(vec3(0.68, -0.28, 0.82));
         vec3 H1 = normalize(L1 + V);
@@ -2506,13 +2494,11 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
         float ndl2 = max(dot(N, L2), 0.0);
         float ndv = max(dot(N, V), 0.0);
 
-        // 真实金属粗糙度分区：热封边最锐利、鼓肚丝绒红润柔和
         float shininess = isSeal > 0.5 ? 52.0 : 28.0;
         float spec1 = pow(max(dot(N, H1), 0.0), shininess);
         float spec2 = pow(max(dot(N, H2), 0.0), 16.0);
         float fresnel = pow(1.0 - ndv, 3.0);
 
-        // 克制的全息薄膜干涉色彩（沿高光脊与边缘流动）
         float iriPhase = ndv * 5.2 + vUv.x * 2.4 + uTime * 0.55;
         vec3 iri = vec3(
           0.55 + 0.45 * sin(iriPhase),
@@ -2521,19 +2507,15 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
         );
 
         vec3 lit = base * (0.38 + ndl1 * 0.84 + ndl2 * 0.24);
-        // 柱面高光脊（温润金属白金高光）
         lit += mix(vec3(1.0, 0.94, 0.90), iri, 0.28) * spec1 * (isSeal > 0.5 ? 0.85 : 0.62);
         lit += vec3(1.0, 0.78, 0.74) * spec2 * 0.22;
-        // 菲涅尔冷银卷边反光（让鼓包边缘立体感爆棚）
         lit += mix(vec3(0.86, 0.90, 0.98), vec3(1.0, 0.78, 0.56), uTear * 0.65) * fresnel * (0.58 + uTear * 0.32);
 
-        // 撕裂切口处亮银金属断面 + 袋口暖金反光
         float distTear = abs(vUv.y - 0.846);
         if (uTear > 0.01 && vUv.x < uTear + 0.02 && distTear < 0.022) {
           float cutLine = smoothstep(0.022, 0.0, distTear);
           lit += vec3(1.0, 0.96, 0.88) * cutLine * 0.72;
         }
-        // 撕裂前沿点微暖光晕
         if (uTear > 0.02 && uTear < 0.98) {
           float tipD = length(vec2((vUv.x - uTear) * 1.1, (vUv.y - 0.846) * 1.6));
           lit += vec3(1.0, 0.82, 0.46) * exp(-tipD * tipD * 48.0) * 0.55;
@@ -2616,6 +2598,7 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
   }
 
   const glReady = initWebGL();
+  glCanvas.dataset.glReady = glReady ? '1' : '0';
 
   // 简易 4x4 矩阵运算
   function mat4Perspective(fovRad, aspect, near, far){
@@ -2697,23 +2680,24 @@ function createFoilPack3D(glCanvas, fxCanvas, countLabel){
       fx.closePath();
       fx.fill();
 
-      // 沿撕裂口内部发出的细腻光束射线
+      // 沿撕裂口内部发出的细腻体积柔光射线（顶部完全自然羽化）
       const rays = 4;
       for (let i = 0; i < rays; i++) {
         const u = (i + 0.5) / rays;
         const rx = leftX + span * u;
-        const sway = Math.sin(t * 2.4 + i * 1.7) * 6;
-        const rayH = (36 + tp * 48) * (0.7 + 0.3 * Math.sin(i * 2.1 + 0.6));
+        const sway = Math.sin(t * 2.4 + i * 1.7) * 7;
+        const rayH = (48 + tp * 56) * (0.76 + 0.24 * Math.sin(i * 2.1 + 0.6));
         const rg = fx.createLinearGradient(rx, tearY + 2, rx + sway, tearY - rayH);
-        rg.addColorStop(0, 'rgba(255,242,196,' + (0.44 * power).toFixed(3) + ')');
-        rg.addColorStop(0.55, 'rgba(255,176,92,' + (0.16 * power).toFixed(3) + ')');
-        rg.addColorStop(1, 'rgba(255,120,90,0)');
+        rg.addColorStop(0, 'rgba(255,245,204,' + (0.42 * power).toFixed(3) + ')');
+        rg.addColorStop(0.35, 'rgba(255,186,102,' + (0.20 * power).toFixed(3) + ')');
+        rg.addColorStop(0.75, 'rgba(255,112,96,' + (0.05 * power).toFixed(3) + ')');
+        rg.addColorStop(1, 'rgba(255,112,96,0)');
         fx.fillStyle = rg;
         fx.beginPath();
-        fx.moveTo(rx - 5, tearY + 3);
-        fx.lineTo(rx + 5, tearY + 3);
-        fx.lineTo(rx + sway + 14, tearY - rayH);
-        fx.lineTo(rx + sway - 14, tearY - rayH);
+        fx.moveTo(rx - 4, tearY + 2);
+        fx.lineTo(rx + 4, tearY + 2);
+        fx.lineTo(rx + sway + 18, tearY - rayH);
+        fx.lineTo(rx + sway - 18, tearY - rayH);
         fx.closePath();
         fx.fill();
       }
